@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "research.schema.json",
+  "title": "Unternehmensrecherche (Researcher)",
+  "type": "object",
+  "required": ["schema_version", "status", "researched_at", "identity", "profile", "technologies", "news", "culture", "red_flags", "hooks", "open_questions", "notes", "sources"],
+  "additionalProperties": false,
+  "$defs": {
+    "str": { "type": ["string", "null"] },
+    "confidence": { "enum": ["high", "medium", "low"] },
+    "ref": {
+      "type": "array",
+      "description": "IDs aus sources[]",
+      "items": { "type": "string", "pattern": "^S[0-9]+$" }
+    },
+    "fact": {
+      "type": "object",
+      "required": ["text", "confidence", "source_ids"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string" },
+        "date": { "$ref": "#/$defs/str", "description": "Datum des Ereignisses/der Veröffentlichung, ISO" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "source_ids": { "$ref": "#/$defs/ref", "type": "array", "minItems": 1 }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "const": 1 },
+    "status": { "enum": ["complete", "partial", "unavailable"] },
+    "researched_at": { "type": "string" },
+    "identity": {
+      "type": "object",
+      "required": ["legal_name", "website", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "legal_name": { "$ref": "#/$defs/str" },
+        "website": { "$ref": "#/$defs/str" },
+        "headquarters": { "$ref": "#/$defs/str" },
+        "industry": { "$ref": "#/$defs/str" },
+        "parent_company": { "$ref": "#/$defs/str" },
+        "is_intermediary": { "type": ["boolean", "null"] },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "source_ids": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "profile": { "type": "array", "items": { "$ref": "#/$defs/fact" }, "description": "Produkte, Kunden, Größe, Gründung, Geschäftsmodell" },
+    "technologies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "confidence", "source_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "confidence": { "$ref": "#/$defs/confidence" },
+          "source_ids": { "$ref": "#/$defs/ref", "type": "array", "minItems": 1 }
+        }
+      }
+    },
+    "news": { "type": "array", "items": { "$ref": "#/$defs/fact" } },
+    "culture": { "type": "array", "items": { "$ref": "#/$defs/fact" } },
+    "red_flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["issue", "severity", "confidence", "source_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "issue": { "type": "string" },
+          "severity": { "enum": ["high", "info"] },
+          "confidence": { "$ref": "#/$defs/confidence" },
+          "source_ids": { "$ref": "#/$defs/ref", "type": "array", "minItems": 1 }
+        }
+      }
+    },
+    "hooks": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["hook", "relevance", "confidence", "source_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "hook": { "type": "string", "description": "konkreter Anknüpfungspunkt" },
+          "relevance": { "type": "string", "description": "Bezug zur Stelle bzw. zu Anforderungen (M1, …)" },
+          "confidence": { "enum": ["high", "medium"] },
+          "source_ids": { "$ref": "#/$defs/ref", "type": "array", "minItems": 1 }
+        }
+      }
+    },
+    "open_questions": { "type": "array", "items": { "type": "string" } },
+    "notes": { "type": "array", "items": { "type": "string" } },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "url", "title", "retrieved", "type"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^S[0-9]+$" },
+          "url": { "type": "string" },
+          "title": { "$ref": "#/$defs/str" },
+          "retrieved": { "type": "string" },
+          "published": { "$ref": "#/$defs/str" },
+          "type": { "enum": ["company_website", "register", "press_release", "news", "blog", "repository", "job_posting", "review_platform", "other"] },
+          "quote": { "$ref": "#/$defs/str" }
+        }
+      }
+    }
+  }
+}

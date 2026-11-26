@@ -1,0 +1,51 @@
+# Zuordnung Rolle → Orca-Agent für `orca orchestration worker-start --agent <agent>`.
+#
+# agent: Orca-Agent-ID (z. B. claude, codex, opencode, pi, cursor)
+# model: optional; nur setzen, wenn ein bestimmtes Modell gewünscht ist
+#        (wird als --model übergeben; --effort nur zusammen mit model)
+#
+# Grundsatz: Der Reviewer sollte ein anderer Agent/ein anderes Modell als
+# Writer und Humanizer sein, damit die Prüfung unabhängig ist.
+
+coordinator:
+  agent: claude          # die Chat-Sitzung, in der du den Workflow startest
+
+roles:
+  analyst:
+    agent: claude
+    model: null
+  matching:
+    agent: claude
+    model: null
+  researcher:
+    enabled: true        # false = keine Web-Recherche, Workflow nutzt nur die Anzeige
+    agent: claude        # braucht Websuche + Seitenabruf (Claude Code: WebSearch/WebFetch)
+    model: null
+    max_sources: 15      # höchstens so viele Quellen auswerten
+    max_news_age_months: 12
+  writer:
+    agent: claude
+    model: null
+  humanizer:
+    enabled: true        # false = Entwurf des Writers wird unverändert übernommen
+    agent: claude        # stärkstes verfügbares Sprachmodell wählen
+    model: null
+  reviewer:
+    agent: codex
+    model: null
+  mail-writer:
+    agent: claude
+    model: null
+
+# Lokale Modelle (optional, ungetestet):
+# Orca startet keine Modelle direkt, sondern Agent-CLIs. Ein lokales LLM
+# (LM Studio, Ollama, MLX) lässt sich über ein Agent-CLI anbinden, das einen
+# OpenAI-kompatiblen Endpunkt unterstützt – z. B. `opencode` oder `pi`.
+# Beispiel, nachdem der Provider im jeweiligen CLI konfiguriert ist:
+#
+#   analyst:
+#     agent: opencode
+#     model: null          # OpenCode nutzt das Modell aus der eigenen Konfiguration
+#
+# Gut geeignet für lokale Modelle: analyst, mail-writer (Extraktion, kurze Texte).
+# Weniger geeignet: matching, writer, humanizer, reviewer (Belegdisziplin, Sprachqualität).

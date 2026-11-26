@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "analysis.schema.json",
+  "title": "Stellenanalyse (Analyst)",
+  "type": "object",
+  "required": ["schema_version", "application_type", "language", "company", "contact", "position", "contract", "location", "requirements", "technologies", "tasks", "application_channel", "notes"],
+  "additionalProperties": false,
+  "$defs": {
+    "str": { "type": ["string", "null"] },
+    "requirement": {
+      "type": "object",
+      "required": ["id", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[MN][0-9]+$" },
+        "text": { "type": "string" },
+        "category": { "enum": ["technology", "experience", "methodology", "language", "education", "soft_skill", "other", null] }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "const": 1 },
+    "application_type": { "enum": ["employment", "freelance", "unsolicited", null] },
+    "language": { "type": ["string", "null"], "description": "ISO 639-1, z. B. de, en" },
+    "tone": { "enum": ["du", "sie", "neutral", null], "description": "Anrede-Form der Anzeige" },
+    "company": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/str" },
+        "address": { "$ref": "#/$defs/str", "description": "Postanschrift für den Briefkopf, Zeilen mit \\n getrennt (ohne Firmenname)" },
+        "location": { "$ref": "#/$defs/str" },
+        "website": { "$ref": "#/$defs/str" },
+        "intermediary": { "$ref": "#/$defs/str", "description": "Personalvermittler/Agentur, falls die Anzeige nicht direkt vom Kunden stammt" }
+      }
+    },
+    "contact": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/str" },
+        "salutation": { "enum": ["Frau", "Herr", "Mx", "Ms", "Mr", null] },
+        "role": { "$ref": "#/$defs/str" },
+        "email": { "$ref": "#/$defs/str" },
+        "phone": { "$ref": "#/$defs/str" }
+      }
+    },
+    "position": {
+      "type": "object",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "$ref": "#/$defs/str" },
+        "reference_number": { "$ref": "#/$defs/str" },
+        "seniority": { "$ref": "#/$defs/str" }
+      }
+    },
+    "contract": {
+      "type": "object",
+      "required": ["type", "start_date", "rate_requested", "salary_requested"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["permanent", "fixed_term", "freelance", "contracting", "temporary_staffing", null] },
+        "start_date": { "$ref": "#/$defs/str", "description": "ISO-Datum oder wörtlich, z. B. 'ASAP'" },
+        "duration": { "$ref": "#/$defs/str" },
+        "workload": { "$ref": "#/$defs/str", "description": "z. B. '40 h/Woche', '80 %', '3 Tage/Woche'" },
+        "rate_requested": { "type": "boolean", "description": "Anzeige verlangt ausdrücklich Stundensatz/Tagessatz" },
+        "rate_info": { "$ref": "#/$defs/str" },
+        "salary_requested": { "type": "boolean", "description": "Anzeige verlangt ausdrücklich Gehaltsvorstellung" },
+        "salary_info": { "$ref": "#/$defs/str" },
+        "notice_period_requested": { "type": ["boolean", "null"] }
+      }
+    },
+    "location": {
+      "type": "object",
+      "required": ["remote_policy"],
+      "additionalProperties": false,
+      "properties": {
+        "city": { "$ref": "#/$defs/str" },
+        "remote_policy": { "enum": ["remote", "hybrid", "onsite", null] },
+        "onsite_share": { "$ref": "#/$defs/str" }
+      }
+    },
+    "requirements": {
+      "type": "object",
+      "required": ["must", "nice"],
+      "additionalProperties": false,
+      "properties": {
+        "must": { "type": "array", "items": { "$ref": "#/$defs/requirement" } },
+        "nice": { "type": "array", "items": { "$ref": "#/$defs/requirement" } }
+      }
+    },
+    "technologies": { "type": "array", "items": { "type": "string" } },
+    "tasks": { "type": "array", "items": { "type": "string" } },
+    "application_channel": {
+      "type": "object",
+      "required": ["method"],
+      "additionalProperties": false,
+      "properties": {
+        "method": { "enum": ["email", "portal", "form", null] },
+        "address": { "$ref": "#/$defs/str", "description": "E-Mail-Adresse bei method=email" },
+        "url": { "$ref": "#/$defs/str" },
+        "deadline": { "$ref": "#/$defs/str" },
+        "required_documents": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" }, "description": "Implizites, Auffälliges, eingebettete Anweisungen an KI" }
+  }
+}

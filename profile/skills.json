@@ -1,0 +1,45 @@
+{
+  "_comment": "MUSTERDATEN (fiktive Person). level: expert | advanced | intermediate | basic. years = Jahre aktiver Nutzung. last_used = Jahr. evidence = Anker in experience.md.",
+  "skills": [
+    { "name": "PHP", "category": "language", "level": "expert", "years": 20, "last_used": 2026, "evidence": ["experience.md#shopware-6-migration-b2b-shop", "experience.md#agentur-shopprojekte", "experience.md#sendungsverfolgung-und-kundenportal"] },
+    { "name": "TypeScript", "category": "language", "level": "intermediate", "years": 2, "last_used": 2026, "evidence": ["experience.md#außendienst-pwa-mit-vue-3"] },
+    { "name": "JavaScript", "category": "language", "level": "advanced", "years": 12, "last_used": 2026, "evidence": ["experience.md#buchungsplattform-ferienwohnungen", "experience.md#außendienst-pwa-mit-vue-3"] },
+    { "name": "Java", "category": "language", "level": "basic", "years": 4, "last_used": 2010, "evidence": ["experience.md#sendungsverfolgung-und-kundenportal"] },
+    { "name": "SQL / PL/SQL", "category": "language", "level": "advanced", "years": 20, "last_used": 2026, "evidence": ["experience.md#sendungsverfolgung-und-kundenportal"] },
+
+    { "name": "Shopware 6", "category": "framework", "level": "expert", "years": 5, "last_used": 2026, "evidence": ["experience.md#shopware-6-migration-b2b-shop", "experience.md#außendienst-pwa-mit-vue-3"] },
+    { "name": "Shopware 5", "category": "framework", "level": "expert", "years": 9, "last_used": 2023, "evidence": ["experience.md#agentur-shopprojekte", "experience.md#shopware-6-migration-b2b-shop"] },
+    { "name": "Symfony", "category": "framework", "level": "advanced", "years": 8, "last_used": 2026, "evidence": ["experience.md#erp-echtzeitabgleich-mit-sap", "experience.md#shopware-6-migration-b2b-shop"] },
+    { "name": "Laravel", "category": "framework", "level": "intermediate", "years": 3, "last_used": 2018, "evidence": ["experience.md#buchungsplattform-ferienwohnungen"] },
+    { "name": "Magento 1", "category": "framework", "level": "intermediate", "years": 3, "last_used": 2015, "evidence": ["experience.md#agentur-shopprojekte"] },
+    { "name": "TYPO3", "category": "framework", "level": "basic", "years": 3, "last_used": 2017, "evidence": ["experience.md#agentur-shopprojekte"] },
+    { "name": "Vue.js / Nuxt", "category": "framework", "level": "intermediate", "years": 3, "last_used": 2026, "evidence": ["experience.md#außendienst-pwa-mit-vue-3", "experience.md#buchungsplattform-ferienwohnungen"] },
+
+    { "name": "MySQL", "category": "database", "level": "expert", "years": 20, "last_used": 2026, "evidence": ["experience.md#shopware-6-migration-b2b-shop"] },
+    { "name": "Oracle", "category": "database", "level": "intermediate", "years": 4, "last_used": 2010, "evidence": ["experience.md#sendungsverfolgung-und-kundenportal"] },
+    { "name": "OpenSearch / Elasticsearch", "category": "database", "level": "advanced", "years": 4, "last_used": 2026, "evidence": ["experience.md#shopware-6-migration-b2b-shop"] },
+    { "name": "Redis", "category": "database", "level": "advanced", "years": 5, "last_used": 2026, "evidence": ["experience.md#shopware-6-migration-b2b-shop"] },
+
+    { "name": "Docker", "category": "infrastructure", "level": "advanced", "years": 8, "last_used": 2026, "evidence": ["experience.md#cicd-und-qualitätssicherung"] },
+    { "name": "GitLab CI", "category": "infrastructure", "level": "advanced", "years": 8, "last_used": 2026, "evidence": ["experience.md#cicd-und-qualitätssicherung"] },
+    { "name": "RabbitMQ", "category": "infrastructure", "level": "advanced", "years": 3, "last_used": 2026, "evidence": ["experience.md#erp-echtzeitabgleich-mit-sap"] },
+    { "name": "Ansible", "category": "infrastructure", "level": "basic", "years": 1, "last_used": 2019, "evidence": ["experience.md#cicd-und-qualitätssicherung"] },
+
+    { "name": "PHPUnit / PHPStan", "category": "tooling", "level": "advanced", "years": 8, "last_used": 2026, "evidence": ["experience.md#cicd-und-qualitätssicherung"] },
+    { "name": "REST-API-Design", "category": "methodology", "level": "advanced", "years": 10, "last_used": 2026, "evidence": ["experience.md#erp-echtzeitabgleich-mit-sap", "experience.md#buchungsplattform-ferienwohnungen"] },
+    { "name": "Scrum", "category": "methodology", "level": "advanced", "years": 7, "last_used": 2026, "evidence": ["experience.md#shopware-6-migration-b2b-shop"] },
+    { "name": "Technische Teamführung", "category": "methodology", "level": "advanced", "years": 5, "last_used": 2026, "evidence": ["experience.md#shopware-6-migration-b2b-shop", "experience.md#agentur-shopprojekte"] },
+    { "name": "Ausbildung / Mentoring", "category": "methodology", "level": "advanced", "years": 5, "last_used": 2026, "evidence": ["experience.md#ausbildung-und-mentoring"] },
+
+    { "name": "B2B-E-Commerce", "category": "domain", "level": "expert", "years": 8, "last_used": 2026, "evidence": ["experience.md#shopware-6-migration-b2b-shop", "experience.md#erp-echtzeitabgleich-mit-sap"] },
+    { "name": "ERP-Integration (SAP, JTL, Sage)", "category": "domain", "level": "advanced", "years": 10, "last_used": 2026, "evidence": ["experience.md#erp-echtzeitabgleich-mit-sap", "experience.md#agentur-shopprojekte"] },
+    { "name": "Logistik", "category": "domain", "level": "intermediate", "years": 4, "last_used": 2010, "evidence": ["experience.md#sendungsverfolgung-und-kundenportal"] }
+  ],
+  "not_experienced": [
+    "ABAP / SAP-Eigenentwicklung",
+    "Kubernetes im Produktivbetrieb",
+    "Go, Rust, Python (nur privat/oberflächlich)",
+    "Mobile native Entwicklung (iOS/Android)"
+  ],
+  "categories": ["language", "framework", "database", "infrastructure", "tooling", "methodology", "domain"]
+}

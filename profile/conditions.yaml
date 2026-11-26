@@ -1,0 +1,46 @@
+# Rahmenbedingungen – zentrale Quelle für Matching, Writer und Reviewer.
+# MUSTERDATEN (fiktive Person, Stand 2026-11-26) – vor dem echten Einsatz ersetzen.
+#
+# Ausgangslage: ungekündigt angestellt (Gebrüder Quantelholz International GmbH), offen für eine neue
+# Festanstellung oder den Einstieg in die Selbstständigkeit.
+
+employment:
+  enabled: true
+  remote: preferred            # required | preferred | flexible
+  onsite_max_days_per_week: 2  # Familie mit zwei Kindern: kein täglicher Pendelverkehr
+  salary_expectation_eur_per_year: 82000
+  disclose_salary: only_if_requested      # never | only_if_requested | always
+  notice_period: "3 Monate zum Quartalsende"
+
+freelance:
+  enabled: true
+  remote: preferred
+  onsite_max_days_per_week: 2
+  hourly_rate: 90
+  currency: EUR
+  rate_basis: net              # net | gross – Hinweis "zzgl. USt."
+  disclose_rate: only_if_requested        # never | only_if_requested | always
+  min_project_duration_weeks: 12
+
+# Verfügbarkeit – Einträge chronologisch; jeweils gültig ab "from".
+# Kündigung frühestens zum 31.12.2026 → Eintritt ab 01.04.2027.
+availability:
+  - from: "2027-04-01"
+    capacity_percent_min: 100
+    capacity_percent_max: 100
+
+experience:
+  software_development_years: 20   # seit Übernahme 07/2006, ohne Ausbildung
+  leadership_years: 5              # Tech Lead seit 01/2022, Teamleitung Agentur 2015–2018 nicht mitgezählt
+  freelance_years: 0
+
+languages:
+  - code: de
+    level: native
+  - code: en
+    level: C1
+
+location:
+  city: "Köln"
+  travel_willingness: "gelegentlich innerhalb Deutschlands, max. 2 Übernachtungen pro Monat"
+  relocation: false

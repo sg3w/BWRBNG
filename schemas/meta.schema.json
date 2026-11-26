@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "meta.schema.json",
+  "title": "Bewerbung – Metadaten und Prozesszustand (Coordinator)",
+  "type": "object",
+  "required": ["schema_version", "uid", "created", "updated", "state", "application_type", "company", "position", "input", "process", "result", "submission", "outcome"],
+  "additionalProperties": false,
+  "$defs": {
+    "str": { "type": ["string", "null"] },
+    "step": {
+      "type": "object",
+      "required": ["state"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "enum": ["pending", "running", "done", "failed", "skipped"] },
+        "agent": { "$ref": "#/$defs/str" },
+        "dispatch_ids": { "type": "array", "items": { "type": "string" } },
+        "started": { "$ref": "#/$defs/str" },
+        "finished": { "$ref": "#/$defs/str" },
+        "open_points": { "type": "array", "items": { "type": "string" } },
+        "error": { "$ref": "#/$defs/str" }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "const": 1 },
+    "uid": { "type": "string", "pattern": "^[0-9]{8}-[0-9a-f]{6}$" },
+    "created": { "type": "string", "description": "ISO 8601 mit Zeitzone" },
+    "updated": { "type": "string" },
+    "state": {
+      "enum": ["in_progress", "needs_user", "manual_review_required", "ready_for_approval", "approved", "submitted", "interview", "offer", "rejected", "no_response", "withdrawn", "aborted"]
+    },
+    "application_type": { "enum": ["employment", "freelance", "unsolicited", null] },
+    "language": { "$ref": "#/$defs/str" },
+    "company": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/str" },
+        "website": { "$ref": "#/$defs/str" },
+        "intermediary": { "$ref": "#/$defs/str" }
+      }
+    },
+    "position": {
+      "type": "object",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "$ref": "#/$defs/str" },
+        "reference_number": { "$ref": "#/$defs/str" }
+      }
+    },
+    "input": {
+      "type": "object",
+      "required": ["kind", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["url", "text", "file", "unsolicited"] },
+        "source": { "$ref": "#/$defs/str", "description": "URL oder Dateipfad; bei eingefügtem Text null oder die im Text genannte URL" },
+        "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$", "description": "Prüfsumme des Originaltexts (Dublettenprüfung)" }
+      }
+    },
+    "channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "method": { "enum": ["email", "portal", "form", null] },
+        "address": { "$ref": "#/$defs/str" },
+        "url": { "$ref": "#/$defs/str" },
+        "deadline": { "$ref": "#/$defs/str" }
+      }
+    },
+    "process": {
+      "type": "object",
+      "required": ["orca_run_id", "current_step", "steps", "review_rounds", "gates"],
+      "additionalProperties": false,
+      "properties": {
+        "orca_run_id": { "$ref": "#/$defs/str" },
+        "current_step": { "enum": ["prepare", "analyst", "matching", "researcher", "gate_a", "writer", "humanizer", "reviewer", "pdf", "mail_writer", "awaiting_user", "done"] },
+        "steps": {
+          "type": "object",
+          "required": ["analyst", "matching", "researcher", "writer", "humanizer", "reviewer", "pdf", "mail_writer"],
+          "additionalProperties": false,
+          "properties": {
+            "analyst": { "$ref": "#/$defs/step" },
+            "matching": { "$ref": "#/$defs/step" },
+            "researcher": { "$ref": "#/$defs/step" },
+            "writer": { "$ref": "#/$defs/step" },
+            "humanizer": { "$ref": "#/$defs/step" },
+            "reviewer": { "$ref": "#/$defs/step" },
+            "pdf": { "$ref": "#/$defs/step" },
+            "mail_writer": { "$ref": "#/$defs/step" }
+          }
+        },
+        "review_rounds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["round", "approved", "error_count"],
+            "additionalProperties": false,
+            "properties": {
+              "round": { "type": "integer" },
+              "approved": { "type": "boolean" },
+              "error_count": { "type": "integer" },
+              "suggestion_count": { "type": "integer" },
+              "archived_as": { "$ref": "#/$defs/str" }
+            }
+          }
+        },
+        "gates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["gate", "at", "decision"],
+            "additionalProperties": false,
+            "properties": {
+              "gate": { "enum": ["duplicate", "type_unclear", "A_eligibility", "B_review", "C_email", "D_user_approval"] },
+              "at": { "type": "string" },
+              "question": { "$ref": "#/$defs/str" },
+              "decision": { "type": "string" },
+              "decided_by": { "enum": ["user", "coordinator"] }
+            }
+          }
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": ["recommendation", "score_must_percent", "review_approved", "pdf"],
+      "additionalProperties": false,
+      "properties": {
+        "recommendation": { "enum": ["apply", "apply_with_caveats", "do_not_apply", null] },
+        "score_must_percent": { "type": ["integer", "null"] },
+        "review_approved": { "type": ["boolean", "null"] },
+        "research_status": { "enum": ["complete", "partial", "unavailable", "skipped", null] },
+        "red_flags_high": { "type": ["integer", "null"], "description": "Anzahl research.red_flags mit severity high" },
+        "pdf": { "$ref": "#/$defs/str", "description": "Route der erzeugten PDF oder null" },
+        "pdf_engine": { "enum": ["typst", "latex", "google_docs", null] },
+        "google_doc_url": { "$ref": "#/$defs/str" },
+        "delivered_to": { "type": "array", "items": { "type": "string" }, "description": "Kopien der PDF (Ordner/rclone-Ziel)" }
+      }
+    },
+    "submission": {
+      "type": "object",
+      "required": ["submitted_at"],
+      "additionalProperties": false,
+      "properties": {
+        "submitted_at": { "$ref": "#/$defs/str" },
+        "via": { "$ref": "#/$defs/str" },
+        "note": { "$ref": "#/$defs/str" }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "required": ["updated_at", "note"],
+      "additionalProperties": false,
+      "properties": {
+        "updated_at": { "$ref": "#/$defs/str" },
+        "note": { "$ref": "#/$defs/str" }
+      }
+    },
+    "tags": { "type": "array", "items": { "type": "string" } }
+  }
+}

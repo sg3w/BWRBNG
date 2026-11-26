@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "matching.schema.json",
+  "title": "Profilabgleich (Matching)",
+  "type": "object",
+  "required": ["schema_version", "requirements", "highlights", "gaps", "exclusion_risks", "conditions_check", "recommendation", "score_must_percent"],
+  "additionalProperties": false,
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "required": ["source", "quote"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "type": "string", "pattern": "^profile/", "description": "Datei#Abschnitt, z. B. profile/experience.md#projekt-x" },
+        "quote": { "type": "string", "description": "kurzes wörtliches Zitat aus dem Profil" }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "const": 1 },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "rating", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[MN][0-9]+$" },
+          "text": { "type": "string" },
+          "rating": { "enum": ["proven", "related", "missing"] },
+          "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+          "comment": { "type": ["string", "null"] }
+        },
+        "if": { "properties": { "rating": { "enum": ["proven", "related"] } } },
+        "then": { "properties": { "evidence": { "type": "array", "minItems": 1 } } }
+      }
+    },
+    "highlights": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["argument", "requirement_ids", "evidence"],
+        "additionalProperties": false,
+        "properties": {
+          "argument": { "type": "string" },
+          "requirement_ids": { "type": "array", "items": { "type": "string" } },
+          "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } }
+        }
+      }
+    },
+    "gaps": { "type": "array", "items": { "type": "string" }, "description": "fehlende Kenntnisse in Klartext" },
+    "exclusion_risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["issue", "severity"],
+        "additionalProperties": false,
+        "properties": {
+          "issue": { "type": "string" },
+          "severity": { "enum": ["blocker", "risk"] },
+          "requirement_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "conditions_check": {
+      "type": "object",
+      "required": ["type_enabled", "availability", "remote_fit", "disclose_rate", "disclose_salary"],
+      "additionalProperties": false,
+      "properties": {
+        "type_enabled": { "type": "boolean" },
+        "availability": {
+          "type": "object",
+          "required": ["earliest_start", "capacity_text", "fits"],
+          "additionalProperties": false,
+          "properties": {
+            "earliest_start": { "type": ["string", "null"] },
+            "capacity_text": { "type": ["string", "null"], "description": "z. B. 'ab 01.12.2026 60–80 %, ab 01.01.2027 100 %'" },
+            "fits": { "enum": ["yes", "partial", "no", "unknown"] }
+          }
+        },
+        "remote_fit": { "enum": ["yes", "partial", "no", "unknown"] },
+        "disclose_rate": { "type": "boolean" },
+        "rate_text": { "type": ["string", "null"], "description": "nur wenn disclose_rate=true, z. B. '75 EUR/h netto'" },
+        "disclose_salary": { "type": "boolean" },
+        "salary_text": { "type": ["string", "null"] },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "recommendation": { "enum": ["apply", "apply_with_caveats", "do_not_apply"] },
+    "score_must_percent": { "type": "integer", "minimum": 0, "maximum": 100 }
+  }
+}

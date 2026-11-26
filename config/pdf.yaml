@@ -1,0 +1,80 @@
+# PDF-Erzeugung für das Anschreiben.
+# Gelesen vom Coordinator (Schritt PDF in WORKFLOW.md) und von den Vorlagen.
+# Alle Pfade relativ zur Repository-Wurzel. {uid} = Bewerbungs-UID.
+
+# typst | latex | google_docs | auto | none
+#   auto: nimmt die erste verfügbare Engine aus auto_order
+engine: auto
+auto_order: [typst, latex, google_docs]
+
+# Ziel im Bewerbungsordner (Route laut STORAGE.md)
+output: "applications/{uid}/output/anschreiben.pdf"
+
+# ---------------------------------------------------------------------------
+# Typst: ein Binary, macOS/Linux/Windows. Standard-Engine.
+#   Verfügbar, wenn `typst --version` läuft.
+# ---------------------------------------------------------------------------
+typst:
+  template: layout/typst/letter.typ
+  # "Libertinus Serif" ist in Typst eingebaut und sieht deshalb auf jedem
+  # Betriebssystem gleich aus. Eigene Schriften nach layout/fonts/ legen und
+  # font_path setzen.
+  font: "Libertinus Serif"
+  font_size: "11pt"
+  paper: "a4"
+  font_path: null          # z. B. layout/fonts
+  command: >-
+    typst compile --root . --input uid={uid}
+    {font_path_arg} {template} {output}
+
+# ---------------------------------------------------------------------------
+# LaTeX über pandoc und KOMA-Script (scrlttr2, DIN-5008-Brief).
+#   Voraussetzung: pandoc ≥ 3.1.1 und eine LaTeX-Engine mit fontspec-Unterstützung:
+#   lualatex/xelatex (TeX Live, MacTeX, MiKTeX) oder tectonic (ein Binary,
+#   lädt fehlende Pakete selbst nach).
+#   Verfügbar, wenn `pandoc --version` und `<pdf_engine> --version` laufen.
+# ---------------------------------------------------------------------------
+latex:
+  template: layout/latex/letter.latex   # pandoc-Template; durch eigene .latex ersetzbar
+  filter: layout/latex/letter.lua       # liest analysis.json, Betreff, Anrede, Gruß
+  pdf_engine: auto                      # auto | lualatex | xelatex | tectonic
+  pdf_engine_order: [lualatex, xelatex, tectonic]
+  font: null                            # null = Latin Modern; sonst installierte Schrift, z. B. "TeX Gyre Heros"
+  font_size: "11pt"
+  command: >-
+    pandoc applications/{uid}/output/application.md
+    --from markdown+hard_line_breaks
+    --metadata-file profile/contact.yaml
+    -M uid={uid} {font_arg} -V fontsize={font_size}
+    --lua-filter {filter} --template {template}
+    --pdf-engine={pdf_engine} -o {output}
+
+# ---------------------------------------------------------------------------
+# Google Docs: Vorlage in Google Drive kopieren, Platzhalter ersetzen, als PDF
+# exportieren. EXPERIMENTELL, siehe layout/google-docs/README.md.
+#   Voraussetzung: Der Coordinator hat Werkzeuge (z. B. einen MCP-Server für
+#   Google Drive/Docs), die eine Datei kopieren, Text ersetzen und als PDF
+#   exportieren können. Fehlt eines davon, gilt die Engine als nicht verfügbar.
+#   Achtung: Dabei gehen Bewerbungsdaten an Google.
+# ---------------------------------------------------------------------------
+google_docs:
+  template_doc_id: null     # ID der Vorlage (aus der URL .../document/d/<ID>/edit)
+  target_folder_id: null    # Drive-Ordner für die ausgefüllten Kopien
+  doc_name: "{uid} Anschreiben {company}"
+  keep_doc: true            # ausgefülltes Google Doc behalten (zum Nachbearbeiten)
+
+# ---------------------------------------------------------------------------
+# Ablage zusätzlicher Kopien der fertigen PDF, unabhängig von der Engine,
+# z. B. in Google Drive. Nur nach der Freigabe durch den Benutzer
+# (state: approved), nicht vorher.
+# ---------------------------------------------------------------------------
+delivery:
+  enabled: false
+  filename: "{date}_{company_slug}_{uid}_Anschreiben.pdf"
+  # Lokaler Ordner – z. B. der Ordner von "Google Drive for Desktop":
+  #   macOS:   ~/Library/CloudStorage/GoogleDrive-<konto>/Meine Ablage/Bewerbungen
+  #   Windows: G:\Meine Ablage\Bewerbungen
+  copy_to_dir: null
+  # Alternativ rclone (macOS/Linux/Windows), Remote vorher mit `rclone config` anlegen:
+  #   rclone copyto {output} "{rclone_remote}/{filename}"
+  rclone_remote: null       # z. B. "gdrive:Bewerbungen"

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "review.schema.json",
+  "title": "Qualitätsprüfung (Reviewer)",
+  "type": "object",
+  "required": ["schema_version", "round", "approved", "summary", "checks", "errors", "suggestions"],
+  "additionalProperties": false,
+  "$defs": {
+    "check": { "enum": ["ok", "issue"] },
+    "category": { "enum": ["facts", "invented_qualifications", "contradictions", "spelling", "style", "names", "contract_type", "availability", "rate", "argumentation", "language", "length"] },
+    "finding": {
+      "type": "object",
+      "required": ["id", "category", "quote", "problem", "fix"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[ES][0-9]+$" },
+        "category": { "$ref": "#/$defs/category" },
+        "quote": { "type": ["string", "null"], "description": "betroffene Textstelle wörtlich; null wenn etwas fehlt" },
+        "problem": { "type": "string" },
+        "fix": { "type": "string" }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "const": 1 },
+    "round": { "type": "integer", "minimum": 1, "maximum": 3 },
+    "approved": { "type": "boolean", "description": "true genau dann, wenn errors leer ist" },
+    "summary": { "type": "string" },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["facts", "invented_qualifications", "contradictions", "spelling", "style", "names", "contract_type", "availability", "rate", "argumentation", "language", "length"],
+      "properties": {
+        "facts": { "$ref": "#/$defs/check" },
+        "invented_qualifications": { "$ref": "#/$defs/check" },
+        "contradictions": { "$ref": "#/$defs/check" },
+        "spelling": { "$ref": "#/$defs/check" },
+        "style": { "$ref": "#/$defs/check" },
+        "names": { "$ref": "#/$defs/check" },
+        "contract_type": { "$ref": "#/$defs/check" },
+        "availability": { "$ref": "#/$defs/check" },
+        "rate": { "$ref": "#/$defs/check" },
+        "argumentation": { "$ref": "#/$defs/check" },
+        "language": { "$ref": "#/$defs/check" },
+        "length": { "$ref": "#/$defs/check" }
+      }
+    },
+    "errors": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "suggestions": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "previous_errors": {
+      "type": "array",
+      "description": "ab Runde 2: Status der Fehler aus der Vorrunde",
+      "items": {
+        "type": "object",
+        "required": ["id", "resolved"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "resolved": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

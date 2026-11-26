@@ -1,0 +1,53 @@
+% Pandoc-Template: Anschreiben mit KOMA-Script scrlttr2 (DIN 5008).
+% Variablen kommen aus profile/contact.yaml (--metadata-file) und dem
+% Filter layout/latex/letter.lua. Engine: lualatex, xelatex oder tectonic.
+\documentclass[
+  version=last,
+  paper=a4,
+  fontsize=$if(fontsize)$$fontsize$$else$11pt$endif$,
+  fromalign=right,
+  fromrule=afteraddress,
+  fromphone=true,
+  fromemail=true,
+  fromurl=$if(website)$true$else$false$endif$,
+  backaddress=underlined,
+  subject=untitled,
+  foldmarks=true,
+  parskip=half,
+  enlargefirstpage=true,
+]{scrlttr2}
+
+\usepackage{fontspec}
+$if(font)$
+\setmainfont{$font$}
+$endif$
+\usepackage[$babel-lang$]{babel}
+\usepackage[hidelinks]{hyperref}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\setkomavar{fromname}{$name$}
+\setkomavar{fromaddress}{$street$\\$postal_code$ $city$}
+\setkomavar{fromphone}{$phone$}
+\setkomavar{fromemail}{$email$}
+$if(website)$
+\setkomavar{fromurl}{$website$}
+$endif$
+\setkomavar{backaddressseparator}{ · }
+\setkomavar{place}{$city$}
+\setkomavar{date}{$letter-date$}
+$if(subject)$
+\setkomavar{subject}{$subject$}
+$endif$
+\setkomavar{signature}{$signature-name$}
+\renewcommand*{\raggedsignature}{\raggedright}
+\setplength{sigbeforevskip}{1.5\baselineskip}
+
+\begin{document}
+\begin{letter}{$for(recipient)$$recipient$$sep$\\$endfor$}
+\opening{$opening$}
+
+$body$
+
+\closing{$closing$}
+\end{letter}
+\end{document}
