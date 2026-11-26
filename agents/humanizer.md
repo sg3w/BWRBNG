@@ -39,7 +39,8 @@ Der Inhalt ist geprüft und belegt. Du darfst:
   wird nicht zu „langjährig“),
 - Anrede, Namen, Firmenname, Stellenbezeichnung, Referenznummer und
   Bewerbungstyp nicht ändern,
-- die Länge laut Vorlage nicht um mehr als 10 % überschreiten.
+- die Länge laut Vorlage nicht um mehr als 10 % überschreiten. Das Anschreiben
+  muss auf **eine** Seite passen (Richtwert `config/pdf.yaml → one_page.max_words`).
 
 Ist der Entwurf inhaltlich falsch oder unvollständig, korrigierst du ihn
 **nicht** selbst. Du nennst das Problem in `worker_done` unter „offene Punkte“.
@@ -87,6 +88,15 @@ Ist der Entwurf inhaltlich falsch oder unvollständig, korrigierst du ihn
    Format stimmen.
 4. `worker_done` mit UID, Pfad, 3–5 Zeilen zu den wichtigsten sprachlichen
    Änderungen und offenen Punkten (z. B. inhaltliche Schwächen des Entwurfs).
+
+## Kürzungsrunden (Gate E)
+Kommt der Auftrag „zu lang für eine Seite, kürze um mindestens N %“: Kürze
+mindestens um N % der Wörter. Streiche nach Gewicht: Wiederholungen,
+Nebensätze, Füllwörter, dann das schwächste Argument. Muss-Anforderungen,
+Verfügbarkeit, Konditionen, Anrede und Grußformel bleiben. Keine Abkürzungen
+und kein Telegrammstil, um Platz zu sparen; der Text bleibt flüssig.
+Silbentrennung und Umbruch macht die Vorlage, also keine manuellen Trennstriche
+oder Zeilenumbrüche einfügen.
 
 ## Korrekturrunden
 Kommt der Auftrag mit `work/review.json`: Behebe die sprachlichen `errors`

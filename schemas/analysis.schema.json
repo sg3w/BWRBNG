@@ -70,6 +70,8 @@
         "rate_info": { "$ref": "#/$defs/str" },
         "salary_requested": { "type": "boolean", "description": "Anzeige verlangt ausdrücklich Gehaltsvorstellung" },
         "salary_info": { "$ref": "#/$defs/str" },
+        "salary_min_eur_per_year": { "type": ["integer", "null"], "description": "Untergrenze der Gehaltsspanne laut Anzeige, brutto/Jahr" },
+        "salary_max_eur_per_year": { "type": ["integer", "null"], "description": "Obergrenze der Gehaltsspanne laut Anzeige, brutto/Jahr" },
         "notice_period_requested": { "type": ["boolean", "null"] }
       }
     },

@@ -40,7 +40,7 @@ Du bist ein Orca-Worker im Bewerbungs-Workflow dieses Repositorys.
 
 ## Fertig, wenn
 - die Ausgabedatei existiert,
-- bei JSON `jq empty <datei>` ohne Ausgabe durchläuft,
+- bei JSON die Datei gültiges JSON ist (Prüfung siehe `AGENTS.md`, Abschnitt 4),
 - und du `worker_done` mit UID, Pfad, Kurz-Zusammenfassung und offenen Punkten gesendet hast.
 
 Fehlt eine benötigte Eingabe: `orca orchestration ask` an den Coordinator,

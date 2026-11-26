@@ -1,5 +1,5 @@
 # Rahmenbedingungen – zentrale Quelle für Matching, Writer und Reviewer.
-# MUSTERDATEN (fiktive Person, Stand 2026-11-26) – vor dem echten Einsatz ersetzen.
+# DEMODATEN (fiktive Person Max Mustermann) – vor dem echten Einsatz ersetzen.
 #
 # Ausgangslage: ungekündigt angestellt (Gebrüder Quantelholz International GmbH), offen für eine neue
 # Festanstellung oder den Einstieg in die Selbstständigkeit.
@@ -8,7 +8,10 @@ employment:
   enabled: true
   remote: preferred            # required | preferred | flexible
   onsite_max_days_per_week: 2  # Familie mit zwei Kindern: kein täglicher Pendelverkehr
-  salary_expectation_eur_per_year: 82000
+  salary_expectation_eur_per_year: 75000
+  # Nennt die Anzeige eine Spanne, deren Obergrenze NIEDRIGER ist, wird diese
+  # Obergrenze genannt (Matching berechnet salary_value_eur_per_year).
+  salary_cap_by_posting_max: true
   disclose_salary: only_if_requested      # never | only_if_requested | always
   notice_period: "3 Monate zum Quartalsende"
 

@@ -1,7 +1,7 @@
 # Berufs- und Projekterfahrung
 
 <!--
-MUSTERDATEN (fiktive Person) – vor dem echten Einsatz ersetzen.
+DEMODATEN (fiktive Person Max Mustermann) – vor dem echten Einsatz ersetzen.
 
 Wichtigste Datei für gute Anschreiben: Das Matching belegt jede Aussage mit
 einem Zitat von hier. Fundstellen werden als profile/experience.md#<anker>

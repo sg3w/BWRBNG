@@ -1,7 +1,7 @@
 # Lebenslauf
 
 <!--
-MUSTERDATEN (fiktive Person) – vor dem echten Einsatz ersetzen.
+DEMODATEN (fiktive Person Max Mustermann) – vor dem echten Einsatz ersetzen.
 Quelle für Positionierung, Persönliches, Stationen, Ausbildung, Zertifikate.
 Projekte im Detail (für das Matching): profile/experience.md. Kontaktdaten: profile/contact.yaml.
 -->

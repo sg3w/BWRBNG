@@ -10,6 +10,33 @@
 coordinator:
   agent: claude          # die Chat-Sitzung, in der du den Workflow startest
 
+# ---------------------------------------------------------------------------
+# Scoring: Wie gut passt das Profil zur Stelle? (0–100, berechnet vom Matching)
+#
+#   fit_score = 100 × ( must_weight × Ø Muss-Anforderungen
+#                       + (1 − must_weight) × Ø Kann-Anforderungen )
+#   je Anforderung: proven = 1.0 · related = related_value · missing = 0
+#   Ohne Kann-Anforderungen zählen nur die Muss-Anforderungen.
+#
+# Startwerte, kalibriert an drei echten Läufen:
+#   Softwareentwickler (passt):         74 → solide
+#   Techn. Kundendienst (fachfremd):    55 → knapp, Warnung
+#   AI Engineer (viele Lücken):         31 → schwach, Rückfrage
+# Eine einzelne Schwelle von 50 wäre zu niedrig: Die fachfremde Stelle wäre
+# ohne Hinweis durchgelaufen.
+# ---------------------------------------------------------------------------
+scoring:
+  must_weight: 0.8
+  related_value: 0.4       # verwandte/übertragbare Erfahrung zählt zu 40 %
+  bands:                   # Untergrenzen, absteigend geprüft
+    strong: 75             # ≥ 75  stark
+    solid: 60              # 60–74 solide
+    weak: 45               # 45–59 knapp  → Warnung im Chat, Workflow läuft weiter
+                           # < 45  schwach → Rückfrage vor dem Schreiben (Gate A)
+  warn_below: 60           # darunter: sofort im Chat warnen
+  ask_below: 45            # darunter: erst nach Zustimmung weiterschreiben
+  show_in_every_reply: true  # jede Antwort des Coordinators endet mit der Scoring-Zeile
+
 roles:
   analyst:
     agent: claude

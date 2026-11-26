@@ -83,12 +83,31 @@ function Pandoc(doc)
   local c, p = a.company or {}, a.contact or {}
   local rec = pandoc.MetaList({})
   local org = present(c.intermediary) and c.intermediary or c.name
+  -- Anschrift: 1. aus der Anzeige, 2. aus research.json (high/medium), 3. nur Ort
+  local pa = nil
+  local rpath = "applications/" .. uid .. "/work/research.json"
+  local fh = io.open(rpath, "r")
+  if fh then
+    fh:close()
+    local r = read_json(rpath)
+    local cand = r.identity and r.identity.postal_address
+    if present(cand) and (cand.confidence == "high" or cand.confidence == "medium") then pa = cand end
+  end
+  local use_pa = (not present(c.address)) and pa ~= nil
+  if use_pa and present(pa.name) then org = pa.name end
   if present(org) then rec:insert(inl(org)) end
+  if use_pa and present(pa.department) then rec:insert(inl(pa.department)) end
   if present(p.name) then
     rec:insert(inl((present(p.salutation) and (p.salutation .. " ") or "") .. p.name))
   end
   if present(c.address) then
     for line in c.address:gmatch("[^\n]+") do rec:insert(inl(line)) end
+  elseif use_pa then
+    rec:insert(inl(pa.street))
+    rec:insert(inl(pa.postal_code .. " " .. pa.city))
+    if present(pa.country) and pa.country ~= "DE" and pa.country ~= "Deutschland" then
+      rec:insert(inl(string.upper(pa.country)))
+    end
   elseif present(c.location) then
     rec:insert(inl(c.location))
   end

@@ -1,6 +1,6 @@
 # Absenderdaten – Briefkopf im PDF (layout/typst, layout/latex, Google-Docs-Vorlage),
 # Unterschrift im Anschreiben, Signatur in E-Mails.
-# MUSTERDATEN (fiktive Person) – vor dem echten Einsatz ersetzen.
+# DEMODATEN (fiktive Person Max Mustermann) – vor dem echten Einsatz ersetzen.
 
 name: "Max Mustermann"
 headline: "Senior Softwareentwickler · E-Commerce & PHP"

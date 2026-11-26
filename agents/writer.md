@@ -73,7 +73,10 @@ Für den PDF-Export gilt:
   bzw. `disclose_salary` `true` ist oder `notes.md` es verlangt.
 - Verfügbarkeit gemäß `matching.conditions_check.availability` formulieren
   (Startdatum und Kapazität). Keine Zusagen über die hinterlegte Kapazität hinaus.
-- Länge laut Vorlage einhalten.
+- Länge laut Vorlage einhalten. **Das Anschreiben muss auf eine A4-Seite passen**
+  (Richtwert ab Anrede bis Name: höchstens `config/pdf.yaml → one_page.max_words`
+  Wörter, Aufzählungen kosten mehr Platz als Fließtext). Lieber ein Argument
+  weniger als eine zweite Seite.
 
 ## Bei Überarbeitung (Runde ≥ 2)
 - Ausgangsbasis ist das aktuelle `output/application.md`, nicht dein alter Entwurf.

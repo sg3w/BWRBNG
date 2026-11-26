@@ -19,7 +19,11 @@
 #let me = yaml("/profile/contact.yaml")
 #let analysis = json(app + "/work/analysis.json")
 #let lang = if analysis.language == none { "de" } else { analysis.language }
-#let layout-cfg = yaml("/config/pdf.yaml").at("typst", default: (:))
+#let pdf-cfg = yaml("/config/pdf.yaml")
+#let layout-cfg = pdf-cfg.at("typst", default: (:))
+#let typo = pdf-cfg.at("typography", default: (:))
+#let margin-top = 20mm
+#let margin-bottom = 22mm
 
 // ---------- Text aus application.md ----------
 #let md-lines = (
@@ -70,18 +74,35 @@
 }
 
 // ---------- Empfänger ----------
+// Rangfolge der Anschrift:
+//   1. analysis.company.address (Anschrift aus der Anzeige)
+//   2. research.identity.postal_address (Researcher, Konfidenz high/medium)
+//      → nur mit --input research=1 (setzt tools/render.py, wenn research.json existiert)
+//   3. analysis.company.location (nur Ort)
+#let research = if sys.inputs.at("research", default: "0") == "1" { json(app + "/work/research.json") } else { none }
+#let postal = {
+  let pa = if research != none { research.at("identity", default: (:)).at("postal_address", default: none) } else { none }
+  if pa != none and pa.at("confidence", default: "low") in ("high", "medium") { pa } else { none }
+}
 #let recipient = {
   let c = analysis.company
   let p = analysis.contact
   let lines = ()
   let org = if c.at("intermediary", default: none) != none { c.intermediary } else { c.name }
+  let addr = c.at("address", default: none)
+  if addr == none and postal != none { org = postal.name }
   if org != none { lines.push(org) }
+  if addr == none and postal != none and postal.at("department", default: none) != none { lines.push(postal.department) }
   if p.name != none {
     let sal = p.at("salutation", default: none)
     lines.push(if sal == none { p.name } else { sal + " " + p.name })
   }
-  let addr = c.at("address", default: none)
-  if addr != none { lines += addr.split("\n") } else if c.at("location", default: none) != none {
+  if addr != none { lines += addr.split("\n") } else if postal != none {
+    lines.push(postal.street)
+    lines.push(postal.postal_code + " " + postal.city)
+    let country = postal.at("country", default: "DE")
+    if country not in ("DE", "Deutschland", none) { lines.push(upper(country)) }
+  } else if c.at("location", default: none) != none {
     lines.push(c.location)
   }
   lines
@@ -91,7 +112,7 @@
 #set document(title: if subject == none { "Anschreiben" } else { subject }, author: me.name)
 #set page(
   paper: layout-cfg.at("paper", default: "a4"),
-  margin: (left: 25mm, right: 20mm, top: 20mm, bottom: 22mm),
+  margin: (left: 25mm, right: 20mm, top: margin-top, bottom: margin-bottom),
   footer: context {
     let total = counter(page).final().first()
     if total > 1 {
@@ -104,9 +125,19 @@
   font: layout-cfg.at("font", default: "Libertinus Serif"),
   size: eval(layout-cfg.at("font_size", default: "11pt")),
   lang: lang,
-  hyphenate: true,
+  hyphenate: typo.at("hyphenate", default: true),
+  // Silbentrennung zulassen, aber Trennungen in Folge und kurze Endzeilen vermeiden
+  costs: (hyphenation: 100%, runt: 200%, widow: 300%, orphan: 300%),
 )
-#set par(justify: false, leading: 0.65em, spacing: 1.1em)
+// Knuth-Plass-Umbruch über den ganzen Absatz → gleichmäßige Wortabstände im Blocksatz
+#set par(
+  justify: typo.at("justify", default: true),
+  linebreaks: "optimized",
+  leading: 0.65em,
+  spacing: 1.1em,
+)
+// Aufzählungen nicht im Blocksatz strecken
+#show list: set par(justify: false)
 
 #let opt(k) = me.at(k, default: none)
 
@@ -135,8 +166,21 @@
 ]
 
 #if subject != none {
-  text(weight: "bold", subject)
+  par(justify: false, text(weight: "bold", hyphenate: false, subject))
   v(6mm)
 }
 
+// Messpunkt: Beginn des Brieftexts (für tools/render.py)
+#context [#metadata((page: here().page(), y_mm: here().position().y.mm())) <letter-body-start>]
+
 #cmarker.render(body-md, smart-punctuation: true)
+
+// Messpunkt: Ende des Brieftexts. tools/render.py liest ihn per `typst query`
+// und berechnet daraus Seitenzahl, freien Platz bzw. nötige Kürzung.
+#context [#metadata((
+  page: here().page(),
+  y_mm: here().position().y.mm(),
+  page_height_mm: page.height.mm(),
+  margin_top_mm: margin-top.mm(),
+  margin_bottom_mm: margin-bottom.mm(),
+)) <letter-end>]

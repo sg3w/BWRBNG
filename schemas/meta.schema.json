@@ -93,6 +93,7 @@
             "mail_writer": { "$ref": "#/$defs/step" }
           }
         },
+        "fit_rounds": { "type": "integer", "minimum": 0, "description": "Kürzungsrunden für die Ein-Seiten-Regel (Gate E)" },
         "review_rounds": {
           "type": "array",
           "items": {
@@ -115,7 +116,7 @@
             "required": ["gate", "at", "decision"],
             "additionalProperties": false,
             "properties": {
-              "gate": { "enum": ["duplicate", "type_unclear", "A_eligibility", "B_review", "C_email", "D_user_approval"] },
+              "gate": { "enum": ["duplicate", "type_unclear", "A_eligibility", "B_review", "C_email", "D_user_approval", "E_one_page"] },
               "at": { "type": "string" },
               "question": { "$ref": "#/$defs/str" },
               "decision": { "type": "string" },
@@ -132,9 +133,40 @@
       "properties": {
         "recommendation": { "enum": ["apply", "apply_with_caveats", "do_not_apply", null] },
         "score_must_percent": { "type": ["integer", "null"] },
+        "fit_score": { "type": ["integer", "null"], "description": "Scoring 0–100 aus matching.json" },
+        "fit_band": { "enum": ["strong", "solid", "weak", "poor", null] },
         "review_approved": { "type": ["boolean", "null"] },
         "research_status": { "enum": ["complete", "partial", "unavailable", "skipped", null] },
         "red_flags_high": { "type": ["integer", "null"], "description": "Anzahl research.red_flags mit severity high" },
+        "letter": {
+          "type": ["object", "null"],
+          "description": "Ergebnis von tools/render.py letter",
+          "properties": {
+            "format": { "enum": ["pdf", "md"] },
+            "path": { "type": "string" },
+            "engine": { "type": ["string", "null"] },
+            "pages": { "type": ["integer", "null"] },
+            "fits_one_page": { "type": ["boolean", "null"] }
+          }
+        },
+        "cv": {
+          "type": ["object", "null"],
+          "description": "Ergebnis von tools/render.py cv",
+          "properties": {
+            "format": { "enum": ["pdf", "md"] },
+            "path": { "type": "string" },
+            "engine": { "type": ["string", "null"] }
+          }
+        },
+        "stats": {
+          "type": ["object", "null"],
+          "description": "Kennzahlen aus tools/stats.py (Details in work/stats.json)",
+          "properties": {
+            "agent_seconds": { "type": ["number", "null"] },
+            "wall_seconds": { "type": ["number", "null"] },
+            "tokens_all": { "type": ["integer", "null"] }
+          }
+        },
         "pdf": { "$ref": "#/$defs/str", "description": "Route der erzeugten PDF oder null" },
         "pdf_engine": { "enum": ["typst", "latex", "google_docs", null] },
         "google_doc_url": { "$ref": "#/$defs/str" },

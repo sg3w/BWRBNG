@@ -42,7 +42,10 @@ Hinweise:
   **nicht**. Bei Freelance-Projekten darf der Kern (Verfügbarkeit, Start)
   in einem Satz genannt werden – identisch zum Anschreiben.
 - Anrede, Sprache und Du/Sie identisch zum Anschreiben.
-- Anlagenliste mit vollen Pfaden: `applications/<uid>/output/anschreiben.pdf`
-  plus passende Dateien aus `profile/attachments/` (Lebenslauf, geforderte
-  Zeugnisse). Fehlt eine geforderte Unterlage dort, unter „Hinweise“ vermerken.
+- Anlagenliste mit vollen Pfaden: Anschreiben und Lebenslauf dieser Bewerbung
+  (`applications/<uid>/output/anschreiben.pdf` bzw. `.md` und
+  `output/lebenslauf.pdf` bzw. `.md`, je nachdem, was existiert) plus
+  geforderte Unterlagen aus `profile/attachments/` (z. B. Zeugnisse).
+  Liegt nur eine `.md`-Fassung vor, unter „Hinweise“ vermerken, dass vor dem
+  Versand eine PDF erzeugt werden muss. Fehlt eine geforderte Unterlage dort, unter „Hinweise“ vermerken.
 - Keine Fakten, die nicht im Anschreiben oder im Profil stehen.

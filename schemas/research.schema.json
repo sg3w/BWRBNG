@@ -31,7 +31,7 @@
     "researched_at": { "type": "string" },
     "identity": {
       "type": "object",
-      "required": ["legal_name", "website", "confidence"],
+      "required": ["legal_name", "website", "postal_address", "confidence"],
       "additionalProperties": false,
       "properties": {
         "legal_name": { "$ref": "#/$defs/str" },
@@ -40,6 +40,24 @@
         "industry": { "$ref": "#/$defs/str" },
         "parent_company": { "$ref": "#/$defs/str" },
         "is_intermediary": { "type": ["boolean", "null"] },
+        "postal_address": {
+          "description": "Anschrift für das Anschriftfeld des Briefs; null, wenn nicht gefunden",
+          "type": ["object", "null"],
+          "required": ["name", "street", "postal_code", "city", "country", "kind", "confidence", "source_ids"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "description": "Empfänger: einstellende Gesellschaft bzw. Vermittler, mit Rechtsform" },
+            "department": { "$ref": "#/$defs/str", "description": "z. B. Personalabteilung, nur wenn so angegeben" },
+            "street": { "type": "string", "description": "Straße und Hausnummer bzw. Postfach" },
+            "postal_code": { "type": "string" },
+            "city": { "type": "string" },
+            "country": { "type": "string", "description": "ISO 3166-1 alpha-2, z. B. DE, AT, CH" },
+            "kind": { "enum": ["job_posting", "career_page", "impressum", "register", "contact_page", "other"] },
+            "confidence": { "$ref": "#/$defs/confidence" },
+            "source_ids": { "$ref": "#/$defs/ref", "type": "array", "minItems": 1 },
+            "note": { "$ref": "#/$defs/str" }
+          }
+        },
         "confidence": { "$ref": "#/$defs/confidence" },
         "source_ids": { "$ref": "#/$defs/ref" }
       }

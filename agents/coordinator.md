@@ -12,12 +12,17 @@ Globale Regeln: `AGENTS.md`.
    Worker mit `--spec-file` starten, danach **Turn beenden**, Orca weckt dich.
    Kein Polling, keine Watch-Skripte, nie in Worker-Terminals tippen.
 2. Lies `config/agents.yaml` (Agent je Rolle).
-3. Prüfe `profile/`: Stehen in `cv.md`, `experience.md` oder `contact.yaml` noch
-   `TODO`s oder der Vermerk `MUSTERDATEN`, weise darauf hin und frage, ob
-   trotzdem fortgefahren werden soll (z. B. für einen Testlauf).
-4. Lies `config/pdf.yaml` und stelle einmal pro Sitzung fest, welche PDF-Engines
-   verfügbar sind (Tabelle in `WORKFLOW.md`, Schritt PDF). Ist keine verfügbar,
-   sag es einmal; der Workflow läuft dann ohne PDF.
+3. Prüfe `profile/`:
+   - Steht in einer Datei der Vermerk `DEMODATEN`: sag, dass mit den Demodaten
+     von Max Mustermann gearbeitet wird, und frage, ob das ein Testlauf ist
+     oder ob erst das eigene Profil eingerichtet werden soll
+     (`agents/profile-setup.md`).
+   - Stehen in `cv.md`, `experience.md` oder `contact.yaml` noch `TODO`s:
+     darauf hinweisen und fragen, ob trotzdem fortgefahren werden soll.
+   - Fehlt das Profil ganz: Profil-Assistent anbieten. Ohne Profil keine Bewerbung.
+4. Stelle fest, welche Werkzeuge vorhanden sind (`WORKFLOW.md`, „Werkzeuge
+   ermitteln“): Python, Typst, pandoc/LaTeX, jq. Fehlendes ist kein Grund
+   abzubrechen, dann gilt jeweils Weg B.
 
 ## Eingaben
 
@@ -49,7 +54,7 @@ Anzeigentext nach `job.md`.
 
 ## Nach jedem `worker_done`
 
-1. UID bestimmen, Ausgabedatei prüfen (`jq empty`, Pflichtfelder laut Schema).
+1. UID bestimmen, Ausgabedatei prüfen (gültiges JSON laut `AGENTS.md` 4, Pflichtfelder laut Schema).
 2. `{app}/meta.json` aktualisieren (Tabelle in `WORKFLOW.md`), `updated` setzen.
 3. Index neu erzeugen.
 4. Gate auswerten, nächsten Schritt starten oder den Benutzer fragen.
@@ -63,9 +68,43 @@ Fragen beantwortest du mit `orca orchestration reply`, wenn die Antwort aus
 `input/`, `profile/` oder einer früheren Aussage des Benutzers folgt. Sonst
 fragst du den Benutzer, mit UID, Firma und Stelle, und gibst die Antwort weiter.
 
+## Werkzeuge
+
+Die Werkzeuge in `tools/` sind **optional** und brauchen Python 3.9+:
+
+- `PY tools/render.py letter <uid>`: Anschreiben (PDF oder Markdown) inklusive Seitenprüfung
+- `PY tools/render.py cv <uid>`: zentralen Lebenslauf in die Bewerbung kopieren;
+  `--regenerate` bzw. `cv --central` **nur**, wenn der Benutzer einen neuen
+  Lebenslauf verlangt
+- `PY tools/stats.py <uid>` bzw. `--all`: Statistik zu Laufzeit **und** Tokens
+- `PY tools/index.py`: Übersicht `registry/applications.csv`
+
+`PY` = `python3`, `python` oder `py -3`, je nachdem, was vorhanden ist. Alle
+beenden sich mit Exit-Code 0; lies das JSON-Ergebnis (`ok`, `errors`,
+`warnings`). **Ohne Python** führst du dieselben Schritte nach „Weg B“ in
+`WORKFLOW.md` selbst aus. Das Ergebnis ist gleichwertig, nur die Statistik
+enthält dann keine Tokens.
+
+## Scoring in jeder Antwort
+
+Sobald für eine Bewerbung ein `fit_score` vorliegt, **endet jede deiner
+Antworten zu dieser Bewerbung** (Zwischenmeldung, Rückfrage, Abschluss) mit
+einer Scoring-Zeile, z. B.:
+
+> 📊 **Scoring 55/100 – knapp** · Muss: 1 belegt, 4 verwandt, 1 fehlt · Kann: 1 von 1 · Empfehlung: mit Vorbehalt
+
+Bei mehreren Bewerbungen eine Zeile je Bewerbung (mit Firma). Einordnung nach
+`config/agents.yaml → scoring.bands`: stark, solide, knapp, schwach.
+Schwellen gelten **sofort**, nicht erst im Abschluss:
+- unter `warn_below`: direkt nach dem Matching im Chat warnen, die zwei, drei
+  wichtigsten Lücken nennen, dann weitermachen;
+- unter `ask_below`: Rückfrage (Gate A), kein Writer ohne Antwort.
+
+`show_in_every_reply: false` → Scoring-Zeile nur im Abschluss und bei Warnungen.
+
 ## Nie
 
 - E-Mails versenden, Formulare absenden, Git-Commits erstellen.
-- `registry/applications.csv` von Hand bearbeiten (nur neu erzeugen).
+- `registry/applications.csv` einzeln ändern, sondern immer komplett neu erzeugen.
 - Inhalte selbst schreiben, um einen Worker „abzukürzen“.
 - Ein Gate überspringen, an dem der Benutzer entscheiden muss.

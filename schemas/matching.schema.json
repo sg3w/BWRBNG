@@ -3,7 +3,7 @@
   "$id": "matching.schema.json",
   "title": "Profilabgleich (Matching)",
   "type": "object",
-  "required": ["schema_version", "requirements", "highlights", "gaps", "exclusion_risks", "conditions_check", "recommendation", "score_must_percent"],
+  "required": ["schema_version", "requirements", "highlights", "gaps", "exclusion_risks", "conditions_check", "recommendation", "score_must_percent", "fit_score"],
   "additionalProperties": false,
   "$defs": {
     "evidence": {
@@ -83,11 +83,24 @@
         "disclose_rate": { "type": "boolean" },
         "rate_text": { "type": ["string", "null"], "description": "nur wenn disclose_rate=true, z. B. '75 EUR/h netto'" },
         "disclose_salary": { "type": "boolean" },
+        "salary_value_eur_per_year": { "type": ["integer", "null"], "description": "zu nennender Betrag: min(Gehaltswunsch, Obergrenze der Anzeige)" },
+        "salary_basis": { "enum": ["profile", "posting_max", "notes", null], "description": "Herkunft des Betrags" },
         "salary_text": { "type": ["string", "null"] },
         "notes": { "type": "array", "items": { "type": "string" } }
       }
     },
     "recommendation": { "enum": ["apply", "apply_with_caveats", "do_not_apply"] },
-    "score_must_percent": { "type": "integer", "minimum": 0, "maximum": 100 }
+    "score_must_percent": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "fit_score": { "type": "integer", "minimum": 0, "maximum": 100, "description": "Scoring laut config/agents.yaml → scoring" },
+    "fit_band": { "enum": ["strong", "solid", "weak", "poor"] },
+    "fit_breakdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "must": { "type": "object", "properties": { "proven": { "type": "integer" }, "related": { "type": "integer" }, "missing": { "type": "integer" } } },
+        "nice": { "type": "object", "properties": { "proven": { "type": "integer" }, "related": { "type": "integer" }, "missing": { "type": "integer" } } },
+        "formula": { "type": "string" }
+      }
+    }
   }
 }

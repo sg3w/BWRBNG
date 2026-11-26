@@ -30,6 +30,17 @@ verwenden, die du mit einer Fundstelle belegt hast.
    - Stundensatz bzw. Gehalt: nennen ja/nein gemäß `disclose_*` und ob die
      Anzeige es ausdrücklich verlangt (`analysis.contract.rate_requested` bzw.
      `salary_requested`)
+   - **Gehaltsbetrag** (`salary_value_eur_per_year`, immer berechnen, auch wenn
+     er nicht genannt wird):
+     1. Nennt `input/notes.md` einen Betrag → dieser (`salary_basis: notes`).
+     2. Sonst `employment.salary_expectation_eur_per_year`. Ist
+        `salary_cap_by_posting_max: true` und
+        `analysis.contract.salary_max_eur_per_year` **niedriger**, gilt die
+        Obergrenze der Anzeige (`salary_basis: posting_max`), sonst
+        `salary_basis: profile`.
+     3. `salary_text` nur bei `disclose_salary: true`, z. B. „75.000 € brutto im Jahr“.
+     Liegt die Obergrenze der Anzeige deutlich unter dem Wunsch (mehr als 10 %),
+     als `risk` in `exclusion_risks` vermerken.
 5. Halte Ausschlusskriterien fest (`exclusion_risks`), z. B. Muss-Anforderung
    `missing`, Vor-Ort-Pflicht trotz Remote-only, Start vor Verfügbarkeit,
    geforderte Sprache nicht vorhanden. `blocker` nur bei klarem K.-o.-Kriterium.
@@ -39,6 +50,15 @@ verwenden, die du mit einer Fundstelle belegt hast.
 - Erfinde keine Qualifikationen. Kein Beleg → `missing`.
 - Keine Aufwertung: „hat mit X gearbeitet“ ist nicht „Experte in X“.
 - Jahreszahlen und Erfahrungsdauer nur aus dem Profil übernehmen, nicht schätzen.
+- **Scoring** (`fit_score`, `fit_band`, `fit_breakdown`) nach
+  `config/agents.yaml → scoring`: je Anforderung `proven` = 1,0,
+  `related` = `related_value`, `missing` = 0; Durchschnitt über Muss bzw. Kann;
+  `fit_score` = gerundet 100 × (`must_weight` × Ø Muss + (1 − `must_weight`) × Ø Kann),
+  ohne Kann-Anforderungen nur Ø Muss. `fit_band` aus `bands`: ≥ strong → `strong`,
+  ≥ solid → `solid`, ≥ weak → `weak`, sonst `poor`. In `fit_breakdown` die
+  Zählung je Bewertung und die Rechnung als Text festhalten, damit sie
+  nachvollziehbar ist. `related` nur vergeben, wenn die Übertragbarkeit
+  begründet ist; ein großzügiges `related` verfälscht das Scoring.
 - `score_must_percent` = Anteil der Muss-Anforderungen mit `proven`
   (ganzzahlig gerundet); `related` zählt nicht mit.
 - Schreibe kein Anschreiben.

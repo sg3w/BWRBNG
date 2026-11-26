@@ -12,12 +12,31 @@ input/job.md ─▶ Analyst┤               ├─▶ [Gate A] ─▶ Writer �
                                                     └──────────┴── max. 2 Korrekturen ─┘
                                                     (Inhalt → Writer + Humanizer, nur Sprache → Humanizer)
                                                                             │ approved=true
-                         PDF (Typst | LaTeX | Google Docs) ─▶ [Gate C] ─▶ Mail Writer
+   Anschreiben + Lebenslauf (PDF oder .md) ─▶ [Gate E: 1 Seite?] ─▶ [Gate C] ─▶ Mail Writer
+                         ▲ zu lang: Humanizer kürzt ─▶ Reviewer ─┘
                                                                             │
                                                               [Gate D: Freigabe durch Benutzer]
 ```
 
 `{app}` steht im Folgenden für `applications/<uid>`.
+
+## Werkzeuge ermitteln (einmal pro Sitzung)
+
+**Pflicht** sind nur Orca und ein Agent (Claude Code oder Codex). Alles andere
+ist optional und macht Schritte schneller oder schöner. Prüfe zu Beginn, was da
+ist, und merke es dir für die Sitzung:
+
+| Werkzeug | Prüfen (erstes, das antwortet) | Wofür | Fehlt es |
+| --- | --- | --- | --- |
+| Python ≥ 3.9 | `python3 --version` · `python --version` · `py -3 --version` | `tools/*.py`: Ausgabe mit Seitenprüfung, Statistik **mit** Tokens, Übersicht | **Weg B** (du machst den Schritt selbst, siehe unten) |
+| Typst | `typst --version` | PDF (Standard) | LaTeX, sonst Markdown |
+| pandoc + LaTeX | `pandoc --version` und `lualatex`/`xelatex`/`tectonic --version` | PDF (Alternative) | Typst, sonst Markdown |
+| jq | `jq --version` | Übersicht ohne Python | Übersicht selbst schreiben |
+
+`PY` steht unten für den gefundenen Python-Befehl (`python3`, `python` oder `py -3`).
+Sag dem Benutzer einmal in einem Satz, was fehlt und was das bedeutet
+(z. B. „Typst fehlt: Anschreiben kommen als Markdown statt PDF. Installation:
+README, Abschnitt Optional“). Kein Abbruch, kein Drängen.
 
 ## Mehrere Bewerbungen parallel
 
@@ -85,8 +104,10 @@ Für jede neue Stellenanzeige bzw. Initiativbewerbung:
    Vorgehen je Eingabeart siehe oben. Nichts ergänzen.
    Initiativbewerbung: `{app}/input/company.md` mit denselben Kopfzeilen.
    Prüfsumme des Originaltexts (ohne Kopfzeilen) für die Dublettenprüfung in
-   `meta.input.sha256` ablegen, z. B. `shasum -a 256` (macOS/Linux) bzw.
-   `Get-FileHash -Algorithm SHA256` (PowerShell) über den Text.
+   `meta.input.sha256` ablegen, z. B. `shasum -a 256` (macOS/Linux),
+   `Get-FileHash -Algorithm SHA256` (PowerShell) oder `certutil -hashfile <datei> SHA256`
+   (Windows). Steht keins davon zur Verfügung: `null`, die Dublettenprüfung
+   nutzt dann URL sowie Firma und Stelle.
 5. Vorgaben des Benutzers wörtlich in `{app}/input/notes.md`.
 6. Orca-Run anlegen:
    ```
@@ -109,7 +130,7 @@ Für jeden Worker-Schritt:
      --spec-file {app}/work/specs/<datei>.md
    ```
 3. `meta.json`: Schritt `running`, Dispatch-ID, `started`. **Turn beenden.**
-4. Nach `worker_done`: Ausgabedatei vorhanden, `jq empty` ok, Pflichtfelder laut
+4. Nach `worker_done`: Ausgabedatei vorhanden, gültiges JSON (siehe `AGENTS.md` 4), Pflichtfelder laut
    Schema. Ungültig → einmal per `orca orchestration send --to dispatch:<id>`
    zurückgeben, danach Benutzer fragen.
 5. `meta.json` aktualisieren (Schritt `done`, `finished`, `open_points`,
@@ -118,12 +139,15 @@ Für jeden Worker-Schritt:
 | Nr. | Rolle       | Spec                          | Ausgabe                   | Danach in `meta.json` übernehmen |
 | --- | ----------- | ----------------------------- | ------------------------- | -------------------------------- |
 | 01  | analyst     | `01-analyst.md`               | `work/analysis.json`      | `application_type`, `language`, `company`, `position`, `channel` |
-| 02  | matching    | `02-matching.md`              | `work/matching.json`      | `result.recommendation`, `result.score_must_percent` |
+| 02  | matching    | `02-matching.md`              | `work/matching.json`      | `result.recommendation`, `result.fit_score`, `result.fit_band`, `result.score_must_percent` |
 | 03  | researcher  | `03-researcher.md`            | `work/research.json`      | `company.website`, `result.research_status`, `result.red_flags_high` |
 | 04  | writer      | `04-writer-r<n>.md`           | `work/draft.md`           | – |
 | 05  | humanizer   | `05-humanizer-r<n>.md`        | `output/application.md`   | – |
 | 06  | reviewer    | `06-reviewer-r<n>.md`         | `work/review.json`        | `process.review_rounds[]`, `result.review_approved` |
 | 07  | mail-writer | `07-mail-writer.md`           | `output/email.md`         | – |
+
+Im Gehaltsfall übernimmt der Writer `matching.conditions_check.salary_text`
+(Betrag = Gehaltswunsch, höchstens die Obergrenze der Anzeige).
 
 02 und 03 werden nach dem Analyst **gemeinsam** gestartet (ein Shell-Kommando,
 siehe Skill-Referenz `references/parallel-start.md`). Ist
@@ -137,8 +161,14 @@ Ist nach dem Analyst `application_type == null` → Benutzer fragen (Gate
 
 ## Gate A – Eignung (nach Matching **und** Researcher)
 
+**Scoring** (`config/agents.yaml → scoring`):
+- `fit_score` < `warn_below` (Start: 60) → **sofort** im Chat warnen, mit Score,
+  Einordnung und den wichtigsten Lücken; der Workflow läuft weiter.
+- `fit_score` < `ask_below` (Start: 45) → Rückfrage wie unten, kein Writer ohne Antwort.
+
 Der Benutzer wird gefragt (`state: needs_user`), wenn eines davon zutrifft:
 
+- `matching.fit_score < scoring.ask_below`
 - `matching.recommendation == "do_not_apply"`
 - ein `matching.exclusion_risks`-Eintrag mit `severity: "blocker"`
 - ein `research.red_flags`-Eintrag mit `severity: "high"` und Konfidenz `high`
@@ -178,35 +208,106 @@ Nach Review-Runde `n` (ab 1):
 - `approved == false` nach Runde 3 → `state: manual_review_required`,
   verbleibende `errors` zeigen. Kein PDF, kein Mail Writer.
 
-## Schritt PDF (Coordinator selbst, deterministisch)
+## Schritt Ausgabe – Anschreiben und Lebenslauf (Coordinator, deterministisch)
 
-Einstellungen: `config/pdf.yaml`. Läuft nach jedem freigegebenen Review,
-auch nach späteren Änderungswünschen.
+**Anschriftfeld** – die Vorlagen nehmen die erste vorhandene Quelle:
+1. `analysis.company.address` (Anschrift aus der Anzeige),
+2. `research.identity.postal_address` mit Konfidenz `high`/`medium` (Researcher,
+   meist aus dem Impressum; dann auch deren Empfängername, z. B. die einstellende
+   Tochtergesellschaft),
+3. nur `analysis.company.location`.
+Gibt der Benutzer eine Anschrift vor, gehört sie nach `input/notes.md`, und der
+Analyst übernimmt sie in `company.address`.
 
-1. **Engine wählen.** Bei `engine: auto` die erste verfügbare aus `auto_order`:
-   | Engine        | verfügbar, wenn …                                                       |
-   | ------------- | ----------------------------------------------------------------------- |
-   | `typst`       | `typst --version` läuft                                                 |
-   | `latex`       | `pandoc --version` läuft **und** eine Engine aus `latex.pdf_engine_order` (bzw. die gesetzte `pdf_engine`) mit `--version` antwortet |
-   | `google_docs` | `template_doc_id` gesetzt **und** du hast Werkzeuge zum Kopieren, Text-Ersetzen und PDF-Export in Google Drive/Docs |
-   Eine fest eingestellte Engine, die nicht verfügbar ist, ist ein Fehler, kein stiller Wechsel.
-   Ist keine Engine verfügbar oder steht `engine: none`, gilt `pdf: skipped` und
-   der Workflow läuft weiter.
-2. **Ausführen:**
-   - `typst` / `latex`: `command` aus `config/pdf.yaml` mit eingesetzten
-     Platzhaltern aus der Repository-Wurzel ausführen. `{font_path_arg}` wird zu
-     `--font-path <font_path>` oder entfällt, `{font_arg}` wird zu `-V font=<font>`
-     oder entfällt.
-   - `google_docs`: Ablauf laut `layout/google-docs/README.md`.
-3. **Ergebnis** in `meta.json`: `process.steps.pdf: done`, `result.pdf` (Route),
-   `result.pdf_engine`, bei Google Docs `result.google_doc_url`.
-4. **Fehler** → `pdf: failed`, Fehlermeldung in `error`. Hat `auto` gewählt, die
-   nächste verfügbare Engine einmal versuchen und das im Abschluss erwähnen.
-   Inhalte nicht selbst „reparieren“, bei Problemen im Text den Writer erneut
-   beauftragen.
+Läuft nach jedem freigegebenen Review, auch nach späteren Änderungswünschen.
+Einstellungen: `config/pdf.yaml`. **Es gibt immer ein Ergebnis:** PDF, wenn
+eine Engine verfügbar ist, sonst Markdown (`.md`). Nie abbrechen.
 
-Bei LaTeX über `tectonic` kann der erste Lauf eine Minute dauern, weil Pakete
-nachgeladen werden.
+1. **Google Docs** (`engine: google_docs` oder in `auto_order` vor den anderen):
+   erst nach `layout/google-docs/README.md` versuchen. Scheitert das oder fehlen
+   die Werkzeuge, mit Weg A oder B weiter.
+2. **Anschreiben** erzeugen (Weg A oder B) und in `meta.json` setzen:
+   `process.steps.pdf: done`, `result.letter` = `{format, path, engine, pages,
+   fits_one_page}`, bei PDF zusätzlich `result.pdf`/`result.pdf_engine`. Bei
+   `format: md` im Abschluss deutlich sagen, dass keine PDF entstand und warum.
+3. **Gate E – eine Seite** (siehe unten).
+4. **Lebenslauf** aus der zentralen Ablage kopieren → `result.cv` = `{format, path}`.
+   Der Lebenslauf ändert sich selten und liegt deshalb **einmal zentral** unter
+   `applications/_lebenslauf/Lebenslauf_<Name>.pdf` (bzw. `.md`). Er wird in jede
+   Bewerbung nach `output/lebenslauf.*` **kopiert**. **Neu erzeugt** wird er nur,
+   - wenn der Benutzer es verlangt („Lebenslauf neu erzeugen“, „mit aktuellem Lebenslauf“), oder
+   - wenn er zentral noch fehlt (einmalig, dem Benutzer mitteilen).
+   Ist das Profil seit der letzten Erzeugung geändert worden (`central_stale`),
+   nicht automatisch neu erzeugen, sondern im Abschluss darauf hinweisen und anbieten.
+5. Weiter zu Gate C.
+
+### Weg A – mit Python
+
+```
+PY tools/render.py letter <uid>     # Anschreiben → output/anschreiben.pdf | .md
+PY tools/render.py cv <uid>         # zentralen Lebenslauf kopieren (fehlt er: einmalig erzeugen)
+PY tools/render.py cv <uid> --regenerate   # nur auf Wunsch: zentral neu erzeugen und kopieren
+PY tools/render.py cv --central     # nur zentral erzeugen
+```
+
+Probiert die Engines nach `config/pdf.yaml`, schreibt notfalls Markdown, misst
+die Seitenzahl und meldet alles als JSON (`ok`, `format`, `engine`, `path`,
+`pages`, `fits_one_page`, `free_mm`, `words`, `shorten_percent`, `errors`),
+auch in `{app}/work/render-*.json`. Exit-Code immer 0.
+
+### Weg B – ohne Python (du führst die Schritte selbst aus)
+
+Engines in der Reihenfolge aus `config/pdf.yaml` versuchen; die erste, die
+klappt, gilt. Befehle immer aus der Repository-Wurzel.
+
+| Engine | Anschreiben | Lebenslauf |
+| --- | --- | --- |
+| Typst | `typst compile --root . --input uid=<uid> --input research=1 layout/typst/letter.typ applications/<uid>/output/anschreiben.pdf` (`--input research=1` nur, wenn `work/research.json` existiert) | zentral: `typst compile --root . layout/typst/cv.typ applications/_lebenslauf/Lebenslauf_<Name>.pdf` |
+| LaTeX | `pandoc applications/<uid>/output/application.md --from markdown+hard_line_breaks --metadata-file profile/contact.yaml -M uid=<uid> --lua-filter layout/latex/letter.lua --template layout/latex/letter.latex --pdf-engine=<lualatex\|xelatex\|tectonic> -o applications/<uid>/output/anschreiben.pdf` | `pandoc profile/cv.md -M "title=Lebenslauf <Name>" -V lang=de-DE -V geometry:margin=2cm --pdf-engine=<…> -o applications/_lebenslauf/Lebenslauf_<Name>.pdf` |
+| keine / alle gescheitert | `layout/markdown/letter.md` ausfüllen → `output/anschreiben.md` | `layout/markdown/cv.md` ausfüllen → `applications/_lebenslauf/Lebenslauf_<Name>.md` |
+
+Den Lebenslauf (rechte Spalte) nur erzeugen, wenn er zentral fehlt oder der
+Benutzer es verlangt; danach die zentrale Datei nach
+`applications/<uid>/output/lebenslauf.pdf` bzw. `.md` kopieren (Betriebssystem-
+Kopierbefehl oder Lese-/Schreib-Werkzeug; die jeweils andere Endung dort löschen).
+
+Platzhalter der Markdown-Vorlagen: `layout/markdown/README.md`. Wird Markdown
+geschrieben, eine ältere `anschreiben.pdf` bzw. `lebenslauf.pdf` daneben löschen.
+
+**Seitenprüfung ohne Python:**
+- **Typst:** `typst eval 'query(<letter-end>).first().value' --in layout/typst/letter.typ --root . --input uid=<uid> [--input research=1] --format json`
+  (Typst < 0.14: `typst query --root . --input uid=<uid> layout/typst/letter.typ "<letter-end>" --field value --one`).
+  Ergebnis `page: 1` → passt; `free_mm` = `page_height_mm − margin_bottom_mm − y_mm`.
+  `page > 1` → `shorten_percent` = Überhang ÷ (Überhang + 155 mm) × 100 + 3, mit
+  Überhang = `y_mm − margin_top_mm` (bei Seite 2).
+- **LaTeX und Markdown:** Wörter von der Anrede bis zum Namen zählen; mehr als
+  `one_page.max_words` → zu lang, `shorten_percent` = (Wörter − max_words) ÷ Wörter × 100 + 3,
+  mindestens 10. Bei LaTeX zusätzlich die PDF ansehen, wenn dein Agent PDFs lesen kann.
+
+## Gate E – Das Anschreiben passt auf eine Seite
+
+`fits_one_page` aus der Ausgabe (Weg A: JSON von `render.py`, Weg B: deine Seitenprüfung):
+
+- `true` → weiter.
+- `false` → **Kürzungsrunde** (höchstens `one_page.max_rewrite_rounds`, Standard 2):
+  1. Neuer Humanizer-Worker mit Auftrag: „Das Anschreiben ist zu lang für eine
+     Seite. Kürze um mindestens `<shorten_percent>` % (aktuell `<words>`
+     Wörter). Inhalte nach Gewicht streichen: Wiederholungen, Nebensätze,
+     schwächstes Argument zuerst. Keine Muss-Anforderung, keine Konditionen
+     und keine Verfügbarkeit streichen.“
+  2. Neuer Reviewer (prüft auch, dass beim Kürzen nichts verfälscht wurde).
+     Bei `errors` gilt Gate B.
+  3. Anschreiben erneut erzeugen und prüfen (Weg A oder B).
+  4. In `meta.json → process.fit_rounds` mitzählen.
+- Nach der letzten Kürzungsrunde immer noch zu lang → `state: needs_user`,
+  dem Benutzer Seitenzahl und Überhang zeigen und fragen: weiter kürzen lassen
+  (welches Argument darf raus?) oder so lassen.
+
+Bei Typst misst `render.py` exakt (`free_mm` = freier Platz unten,
+`shorten_percent` aus dem Überhang). Bei LaTeX zählt es die Seiten der PDF, bei
+Markdown schätzt es über `one_page.max_words`. Silbentrennung, Blocksatz und
+Absatzumbruch regeln die Vorlagen (`typography` in `config/pdf.yaml`). Den
+Text dafür nicht manuell umbrechen.
 
 ## Gate C – E-Mail
 
@@ -217,14 +318,29 @@ nachgeladen werden.
 
 ## Gate D – Abschluss und Freigabe
 
-1. `state: ready_for_approval`, `process.current_step: awaiting_user`, Index aktualisieren.
-2. Dem Benutzer zeigen: UID, Firma, Stelle, Ordner, PDF-Pfad, Matching in 3–5
+1. **Statistik** erzeugen → `output/statistik.md`, Kennzahlen nach
+   `meta.json → result.stats` = `{agent_seconds, wall_seconds, tokens_all}`.
+   - **Weg A:** `PY tools/stats.py <uid>`, danach `PY tools/stats.py --all`
+     (Laufzeit **und** Tokens je Agent, je Lauf, Coordinator, gesamt).
+   - **Weg B:** Für jede Dispatch-ID aus `meta.json` `orca orchestration
+     worker-show --environment local --dispatch <id> --json --full` lesen:
+     `dispatch.dispatchedAt` bzw. `createdAt` (UTC), `dispatch.completedAt`,
+     `worker.startOptions.launch.effective.agent`/`model`. Laufzeit = Ende − Start.
+     Vorlage `layout/markdown/statistik.md` ausfüllen, `tokens_all: null`.
+     Tokens nur mit Python; das im Abschluss in einem Satz erwähnen.
+2. `state: ready_for_approval`, `process.current_step: awaiting_user`, Index aktualisieren.
+3. Dem Benutzer zeigen: UID, Firma, Stelle, Ordner, Anschreiben (PDF oder .md,
+   Seitenzahl), **Empfängeranschrift mit Herkunft** (Anzeige, Impressum, …; fehlt
+   sie und steht nur der Ort im Anschriftfeld, ausdrücklich darauf hinweisen und
+   um die Anschrift bitten), Lebenslauf, Statistik (Laufzeit und Tokens gesamt), **Scoring**
+   (Score, Einordnung, Rechnung aus `fit_breakdown`), Matching in 3–5
    Zeilen, Recherche in 2–3 Zeilen (Profil, Warnsignale `info`, offene Fragen),
    Review-Runden, verbliebene Vorschläge, Bewerbungsweg/Frist/Anlagen,
    offene Punkte.
-3. Änderungswünsche → neue Writer-Runde, erneuter Review, PDF neu erzeugen.
-4. Freigabe → `state: approved`, `process.current_step: done`. **Nichts versenden, nichts committen.**
-5. Ablage: Ist `delivery.enabled: true` in `config/pdf.yaml`, die PDF unter
+4. Änderungswünsche → neue Writer-Runde, erneuter Review, Ausgabe neu erzeugen,
+   Statistik neu erzeugen.
+5. Freigabe → `state: approved`, `process.current_step: done`. **Nichts versenden, nichts committen.**
+6. Ablage: Ist `delivery.enabled: true` in `config/pdf.yaml`, die PDF unter
    `delivery.filename` nach `copy_to_dir` kopieren und/oder per
    `rclone copyto` nach `rclone_remote` übertragen. Ziele in
    `meta.json → result.delivered_to` eintragen. Erst **nach** der Freigabe.
@@ -237,14 +353,42 @@ Coordinator `state` (`submitted`, `interview`, `offer`, `rejected`,
 und erzeugt den Index neu. Ohne UID: über Firma/Stelle in
 `registry/applications.csv` suchen und bei Mehrdeutigkeit nachfragen.
 
+## Fortsetzen, Abbrechen, Neu erzeugen
+
+- **Fortsetzen** („Setze Bewerbung <uid> fort“, z. B. nach geschlossenem Chat
+  oder Neustart von Orca): `{app}/meta.json` lesen, Run übernehmen mit
+  `orca orchestration run-use --id <orca_run_id>`, dann
+  `orca orchestration worker-list --environment local --run <orca_run_id> --json`
+  prüfen. Läuft ein Worker noch, auf sein `worker_done` warten (Turn beenden);
+  sonst beim ersten Schritt weitermachen, der in `process.steps` nicht `done`
+  ist. Ohne UID: in `registry/applications.csv` nach Firma/Stelle suchen.
+- **Abbrechen** („Brich die Bewerbung <uid> ab“): laufende Worker dieser UID
+  mit `orca orchestration worker-stop --dispatch <id>` stoppen (nach
+  Orchestration-Skill, `references/recovery-and-cleanup.md`), `state: aborted`,
+  Index aktualisieren. Dateien bleiben erhalten.
+- **Neu erzeugen** („Erzeuge das Anschreiben / die Statistik für <uid> neu“):
+  nur den Schritt Ausgabe bzw. Statistik erneut ausführen, z. B. nachdem Typst
+  oder Python installiert wurde.
+- **Lebenslauf neu erzeugen** („Lebenslauf neu erzeugen“, „Lebenslauf
+  aktualisieren“): zentralen Lebenslauf neu erzeugen (`PY tools/render.py cv --central`
+  bzw. Weg B) und, wenn eine UID genannt ist, in diese Bewerbung kopieren.
+  Bereits erstellte andere Bewerbungen behalten ihre Kopie.
+
 ## Index aktualisieren
 
-Nach **jeder** Änderung an einer `meta.json`:
+Nach **jeder** Änderung an einer `meta.json`, mit dem ersten verfügbaren Weg:
 
-```
-jq -rs -f registry/index.jq applications/*/meta.json > registry/applications.csv.tmp \
-  && mv registry/applications.csv.tmp registry/applications.csv
-```
+1. `PY tools/index.py`
+2. jq (macOS/Linux):
+   ```
+   jq -rs -f registry/index.jq applications/*/meta.json > registry/applications.csv.tmp \
+     && mv registry/applications.csv.tmp registry/applications.csv
+   ```
+3. Selbst schreiben: alle `applications/*/meta.json` lesen und
+   `registry/applications.csv` mit den Spalten aus `registry/index.jq` (Reihenfolge
+   von `cols`) schreiben, eine Zeile pro Bewerbung, nach `created` sortiert.
+   Texte in doppelten Anführungszeichen, `"` darin verdoppeln, leere Werte leer
+   lassen, UTF-8.
 
 ## Fehlerbehandlung
 

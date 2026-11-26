@@ -1,5 +1,5 @@
 {
-  "_comment": "MUSTERDATEN (fiktive Person). level: expert | advanced | intermediate | basic. years = Jahre aktiver Nutzung. last_used = Jahr. evidence = Anker in experience.md.",
+  "_comment": "DEMODATEN (fiktive Person Max Mustermann). level: expert | advanced | intermediate | basic. years = Jahre aktiver Nutzung. last_used = Jahr. evidence = Anker in experience.md.",
   "skills": [
     { "name": "PHP", "category": "language", "level": "expert", "years": 20, "last_used": 2026, "evidence": ["experience.md#shopware-6-migration-b2b-shop", "experience.md#agentur-shopprojekte", "experience.md#sendungsverfolgung-und-kundenportal"] },
     { "name": "TypeScript", "category": "language", "level": "intermediate", "years": 2, "last_used": 2026, "evidence": ["experience.md#außendienst-pwa-mit-vue-3"] },

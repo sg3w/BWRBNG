@@ -40,7 +40,7 @@ sonst der PDF-Export bricht.
 | `contradictions`          | Widersprüche innerhalb des Textes oder zu Anzeige/Profil?             |
 | `spelling`                | Rechtschreibung, Grammatik, Zeichensetzung                            |
 | `style`                   | Entspricht der Text `profile/writing-style.md`? Floskeln?             |
-| `names`                   | Firmenname, Ansprechpartner, Anrede, Stellenbezeichnung, Referenznummer korrekt? |
+| `names`                   | Firmenname, Ansprechpartner, Anrede, Stellenbezeichnung, Referenznummer korrekt? Passt der im Text genannte Firmenname zum Empfänger (`research.identity.postal_address.name`, z. B. Tochter statt Konzernmarke)? |
 | `contract_type`           | Passt der Text zum Bewerbungstyp (Festanstellung vs. Projekt vs. initiativ)? |
 | `availability`            | Startdatum und Kapazität korrekt laut `conditions.yaml`?              |
 | `rate`                    | Stundensatz/Gehalt nur genannt, wenn erlaubt, und dann korrekt?       |

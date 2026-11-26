@@ -1,0 +1,17 @@
+# ── Persönliche Daten: bleiben lokal ──────────────────────────────────
+# profile/ wird mit DEMODATEN (Max Mustermann) versioniert.
+# Originalunterlagen, die der Profil-Assistent einliest, bleiben lokal:
+/profile/sources/
+# Deine Bewerbungen
+/applications/*
+!/applications/.gitkeep
+# Abgeleitete Übersichten (enthalten Firmen und Stellen)
+/registry/*
+!/registry/index.jq
+!/registry/README.md
+
+# ── Technisches ───────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.tmp
+.DS_Store

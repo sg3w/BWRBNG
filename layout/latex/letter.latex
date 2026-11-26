@@ -17,11 +17,25 @@
   enlargefirstpage=true,
 ]{scrlttr2}
 
+% Satzspiegel wie layout/typst/letter.typ: 165 mm Textbreite (A4 − 25 mm − 20 mm)
+\areaset[0mm]{165mm}{250mm}
+\KOMAoptions{firstfoot=false}
+
 \usepackage{fontspec}
 $if(font)$
 \setmainfont{$font$}
 $endif$
 \usepackage[$babel-lang$]{babel}
+% Satzspiegel: optischer Randausgleich, Silbentrennung, keine Schusterjungen/Hurenkinder
+\usepackage{microtype}
+\widowpenalty=10000
+\clubpenalty=10000
+\emergencystretch=1.5em
+\hyphenpenalty=200
+\doublehyphendemerits=900000
+$if(raggedright)$
+\usepackage[newcommands]{ragged2e}% Flattersatz mit Silbentrennung
+$endif$
 \usepackage[hidelinks]{hyperref}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 

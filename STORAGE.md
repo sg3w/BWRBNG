@@ -23,6 +23,10 @@ printf '%s-%s\n' "$(date +%Y%m%d)" "$(openssl rand -hex 3)"
 "{0}-{1}" -f (Get-Date -Format yyyyMMdd), ([guid]::NewGuid().ToString('N').Substring(0,6))
 ```
 
+Ohne `openssl` (macOS/Linux): `uuidgen | tr A-F a-f | cut -c1-6` für die sechs
+Zeichen. Steht nichts davon zur Verfügung, wählt der Coordinator die sechs
+Hex-Zeichen selbst zufällig (0–9, a–f).
+
 Existiert `applications/<uid>/` bereits, neue UID erzeugen. Eine UID wird nie
 wiederverwendet, auch nicht nach dem Abbruch einer Bewerbung.
 
@@ -46,19 +50,36 @@ wiederverwendet, auch nicht nach dem Abbruch einer Bewerbung.
 | `{app}/work/reviews/review-<n>.json`   | archivierte Reviews                                 | Coordinator       |
 | `{app}/output/application.md`          | Anschreiben (Text, sprachlich überarbeitet)         | Humanizer         |
 | `{app}/output/email.md`                | Begleit-E-Mail                                      | Mail Writer       |
-| `{app}/output/anschreiben.pdf`         | Anschreiben als PDF (`config/pdf.yaml → output`)    | Coordinator (PDF-Engine) |
+| `{app}/output/anschreiben.pdf`         | Anschreiben als PDF                                 | Coordinator (`tools/render.py`) |
+| `{app}/output/anschreiben.md`          | Anschreiben als Markdown, **nur** wenn keine PDF möglich | Coordinator (`tools/render.py`) |
+| `applications/_lebenslauf/Lebenslauf_<Name>.pdf` / `.md` | **zentraler Lebenslauf**, nur auf Wunsch neu erzeugt (nicht versioniert) | Coordinator (`tools/render.py cv --central`) |
+| `{app}/output/lebenslauf.pdf` / `.md`  | Kopie des zentralen Lebenslaufs für diese Bewerbung | Coordinator (`tools/render.py cv <uid>`) |
+| `{app}/output/statistik.md`            | Laufzeit und Tokens je Agent und gesamt             | Coordinator (`tools/stats.py`) |
+| `{app}/work/stats.json`                | Rohdaten der Statistik                              | Coordinator (`tools/stats.py`) |
+| `{app}/work/render-letter.json`, `render-cv.json` | Ergebnis des letzten Renderings (Seiten, Engine) | Coordinator (`tools/render.py`) |
 | `registry/applications.csv`            | Index aller Bewerbungen – **abgeleitet**            | Coordinator (jq)  |
 | `registry/applications.sqlite`         | optionale SQL-Sicht – **abgeleitet**, nicht versioniert | Coordinator   |
+| `registry/stats.csv`, `registry/statistik.md` | Statistik über alle Bewerbungen – **abgeleitet** | Coordinator (`tools/stats.py --all`) |
+| `tools/`                               | Werkzeuge: `render.py`, `stats.py` (Python-Standardbibliothek) | – |
+| `tools/index.py`                       | Übersicht ohne jq erzeugen (optional, Python)       | – |
+| `layout/markdown/`                     | Vorlagen für Anschreiben, Lebenslauf und Statistik als Markdown (Fallback ohne PDF) | Benutzer |
+| `profile/sources/`                     | Original-Unterlagen (Lebenslauf-PDF usw.) für den Profil-Assistenten, nie versioniert | Profil-Assistent |
 | `registry/index.jq`                    | Filter, der den Index erzeugt                       | – (Konfiguration) |
 | `profile/`                             | Bewerberprofil, für Läufe schreibgeschützt          | Benutzer          |
 | `profile/contact.yaml`                 | Absenderdaten für Briefkopf und Signatur            | Benutzer          |
 | `profile/writing-samples/`             | optionale eigene Texte als Stilvorlage (Humanizer)  | Benutzer          |
-| `profile/attachments/`                 | feste Anlagen (Lebenslauf-PDF, Zeugnisse, …)        | Benutzer          |
+| `profile/attachments/`                 | feste Anlagen (Zeugnisse, Zertifikate, …)           | Benutzer          |
 | `config/pdf.yaml`                      | PDF-Engine, Vorlagen, Schrift, Ablage in Drive      | Benutzer          |
 | `layout/typst/letter.typ`              | PDF-Vorlage Typst                                   | Benutzer          |
-| `layout/typst/cv.typ`                  | Lebenslauf-PDF aus `cv.md` → `profile/attachments/` | Benutzer          |
+| `layout/typst/cv.typ`                  | Lebenslauf-PDF aus `cv.md` und `contact.yaml`       | Benutzer          |
 | `layout/latex/letter.latex`, `letter.lua` | PDF-Vorlage LaTeX (pandoc + KOMA scrlttr2)       | Benutzer          |
 | `layout/google-docs/README.md`         | Platzhalter-Spezifikation der Google-Docs-Vorlage   | Benutzer          |
+
+**Öffentliches Repository:** `applications/`, `registry/` (bis auf `README.md`
+und `index.jq`) und `profile/sources/` stehen in `.gitignore`. `profile/` wird
+nur mit **Demodaten** versioniert. Nach dem Ausfüllen mit echten Daten setzt
+der Profil-Assistent `profile/` auf `.gitignore` und nimmt die Dateien aus der
+Versionsverwaltung (`agents/profile-setup.md`, Abschnitt 6).
 
 Alle Pfade sind relativ zur Repository-Wurzel. Worker legen keine Dateien
 außerhalb der Routen ihrer UID an.
@@ -72,17 +93,15 @@ Die Meta-Datenbank besteht aus zwei Ebenen:
    parallelen Bewerbungen keine Schreibkonflikte.
 2. **`registry/applications.csv`**: eine Zeile pro Bewerbung, vollständig aus
    allen `meta.json` erzeugt. Lässt sich in Numbers/Excel öffnen und per Git
-   vergleichen. Sie wird nie von Hand bearbeitet, sondern immer neu erzeugt:
+   öffnen. Sie wird nie einzeln geändert, sondern immer komplett neu erzeugt,
+   mit dem ersten verfügbaren Weg (Details: `WORKFLOW.md`, „Index aktualisieren“):
+   `python3 tools/index.py` · jq mit `registry/index.jq` · vom Coordinator selbst
+   geschrieben (Spalten wie in `registry/index.jq`).
 
-```sh
-jq -rs -f registry/index.jq applications/*/meta.json > registry/applications.csv.tmp \
-  && mv registry/applications.csv.tmp registry/applications.csv
-```
-
-Das Neuerzeugen ist idempotent und wird per `mv` atomar ersetzt. Laufen zwei
+Das Neuerzeugen ist idempotent und ersetzt die Datei atomar. Laufen zwei
 Coordinatoren gleichzeitig, schreibt jeder den vollständigen Stand.
 
-Optional als SQL-Sicht für Auswertungen (sqlite3 ist auf macOS/Linux vorinstalliert):
+Optional als SQL-Sicht für Auswertungen (sqlite3 ist auf macOS und den meisten Linux-Systemen vorinstalliert):
 
 ```sh
 sqlite3 registry/applications.sqlite "DROP TABLE IF EXISTS applications" \

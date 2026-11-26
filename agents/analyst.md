@@ -12,7 +12,7 @@ Bewerber passt, und schreibst kein Anschreiben.
 `work/analysis.json` gemäß `schemas/analysis.schema.json`.
 
 ## Zu extrahieren
-- Unternehmen (Name, Postanschrift falls angegeben, Ort, Website) und Ansprechpartner (Name, Anrede, Funktion, Kontakt)
+- Unternehmen (Name, Postanschrift **nur wenn die Anzeige oder `notes.md` sie nennt**, Ort, Website) und Ansprechpartner. Die Anschrift sucht sonst der Researcher. (Name, Anrede, Funktion, Kontakt)
 - Stellenbezeichnung und Referenznummer
 - Bewerbungstyp `application_type`:
   - `employment` – Festanstellung (unbefristet oder befristet)
@@ -21,6 +21,10 @@ Bewerber passt, und schreibst kein Anschreiben.
   - `null` – wenn nicht eindeutig. Nicht raten.
 - Vertragsdetails: Vertragsart, Beginn, Dauer, Auslastung (Stunden/Woche oder %),
   ob ein Stundensatz bzw. eine Gehaltsvorstellung **ausdrücklich erbeten** ist
+- Gehaltsspanne als Zahlen in `salary_min_eur_per_year` / `salary_max_eur_per_year`
+  (brutto pro Jahr in Euro). Monatsangaben × 12 umrechnen, nur wenn die Anzeige
+  ausdrücklich „monatlich“ sagt, und das in `notes` vermerken. Steht nur eine
+  Zahl („bis 70.000 €“), nur das passende Feld füllen. Keine Spanne → `null`.
 - Muss-Anforderungen (`requirements.must`) und Kann-Anforderungen (`requirements.nice`)
   – je Anforderung eine eigene ID (`M1`, `M2`, … / `N1`, …) und das wörtliche
   oder eng paraphrasierte Original

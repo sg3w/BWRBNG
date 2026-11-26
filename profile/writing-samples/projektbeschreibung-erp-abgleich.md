@@ -1,4 +1,4 @@
-<!-- MUSTERDATEN: fiktive Schreibprobe von Max Mustermann (interne Projektzusammenfassung, 2022) -->
+<!-- DEMODATEN: fiktive Schreibprobe von Max Mustermann (interne Projektzusammenfassung, 2022) -->
 
 Bis 2019 bekam unser Shop Preise und Bestände einmal pro Nacht als CSV-Datei aus SAP. Für den Außendienst hieß das: Was um 9 Uhr verkauft war, stand um 15 Uhr noch als lieferbar im Shop. Die Folge waren Reklamationen und viele Telefonate.
 

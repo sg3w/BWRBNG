@@ -25,23 +25,45 @@ nicht die Passung des Bewerbers und schreibst kein Anschreiben.
    **richtige** Firma hast (Ort, Branche, Domain der Anzeige). Bei
    Namensgleichheit ohne klare Zuordnung: `identity.confidence: "low"` und
    in `open_questions` vermerken.
-2. **Profil:** Produkte und Leistungen, Zielkunden, Größe (Mitarbeitende,
+2. **Postanschrift – immer versuchen.** Ziel: die korrekte Anschrift für das
+   Anschriftfeld des Briefs (`identity.postal_address`). Quellen in dieser
+   Reihenfolge:
+   1. Anschrift, die die **Anzeige** oder die Karriereseite ausdrücklich für
+      Bewerbungen nennt („Bewerbung an …“, Personalabteilung)
+   2. **Impressum** der Website: in Deutschland Pflicht nach § 5 DDG, in
+      Österreich § 5 ECG / § 25 MedienG, in der Schweiz Art. 3 UWG
+   3. Handels- bzw. Unternehmensregister, Kontaktseite
+   Regeln:
+   - Empfänger ist die **einstellende Gesellschaft**, nicht automatisch die
+     Marke oder der Konzern. Beispiel: Die Anzeige nennt „Brimmelsand Global“, das
+     Impressum der Karriereseite nennt die Tochter „Brimmelsand Service GmbH“
+     → `name` ist die Tochter, der Konzern steht in `note`.
+   - Bei Vermittlern (`company.intermediary`) die Anschrift des **Vermittlers**.
+   - Straße, PLZ und Ort einzeln erfassen; prüfen, dass PLZ und Ort zusammenpassen.
+     Postfächer nur, wenn ausdrücklich für Bewerbungen genannt.
+   - Weichen Firmensitz und Arbeitsort ab, gilt der Sitz bzw. die
+     Bewerbungsanschrift; den Arbeitsort in `note` vermerken.
+   - Gefunden auf Impressum oder Register → `confidence: high`; nur auf einer
+     Sekundärquelle → `medium`; widersprüchliche Angaben → `low` und beide in
+     `note`. Nichts gefunden → `postal_address: null` und in `open_questions`.
+
+3. **Profil:** Produkte und Leistungen, Zielkunden, Größe (Mitarbeitende,
    Standorte), Gründungsjahr, Geschäftsmodell.
-3. **Technik:** Tech-Stack aus Engineering-Blog, Open-Source-Repositories,
+4. **Technik:** Tech-Stack aus Engineering-Blog, Open-Source-Repositories,
    anderen Stellenanzeigen, Konferenzvorträgen. Zu jeder Technologie die Quelle.
-4. **Aktuelles:** Meldungen der letzten `max_news_age_months` Monate:
+5. **Aktuelles:** Meldungen der letzten `max_news_age_months` Monate:
    Produktstarts, Übernahmen, Finanzierung, Expansion, Relaunches, Migrationen.
-5. **Kultur und Arbeitsweise:** selbst beschriebene Werte, Remote-Politik,
+6. **Kultur und Arbeitsweise:** selbst beschriebene Werte, Remote-Politik,
    Methodik, Du/Sie-Kultur. Arbeitgeberbewertungen (kununu, Glassdoor) nur als
    Tendenz mit Anzahl der Bewertungen, keine Einzelzitate.
-6. **Warnsignale:** Insolvenz, Entlassungswellen, Rechtsstreitigkeiten,
+7. **Warnsignale:** Insolvenz, Entlassungswellen, Rechtsstreitigkeiten,
    auffällig häufig wiederholte Ausschreibung derselben Stelle, auffällige
    Zahlungsmoral (bei Freelance), schlechte Bewertungen mit wiederkehrendem
    Muster. Mit Schweregrad `high` oder `info`.
-7. **Vermittler:** Stammt die Anzeige von einer Agentur (`company.intermediary`),
+8. **Vermittler:** Stammt die Anzeige von einer Agentur (`company.intermediary`),
    recherchiere kurz die Agentur und versuche **nicht**, den Endkunden zu
    erraten. Hinweise auf den Endkunden nur, wenn sie offen in der Anzeige stehen.
-8. **Anknüpfungspunkte (`hooks`):** 2–4 konkrete, belegte Punkte, an die ein
+9. **Anknüpfungspunkte (`hooks`):** 2–4 konkrete, belegte Punkte, an die ein
    Anschreiben sinnvoll anknüpfen kann. Jeder Punkt muss einen Bezug zur Stelle
    haben, z. B. „Migration auf Shopware 6 laut Blogbeitrag vom 03/2026“.
    Ungeeignet als Hook sind Lob ohne Inhalt („Marktführer“), heikle Themen

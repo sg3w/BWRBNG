@@ -1,4 +1,4 @@
-<!-- MUSTERDATEN: fiktive Schreibprobe von Max Mustermann (LinkedIn-Beitrag, 2023) -->
+<!-- DEMODATEN: fiktive Schreibprobe von Max Mustermann (LinkedIn-Beitrag, 2023) -->
 
 Samstag, 23:40 Uhr: Der letzte Import läuft durch, die DNS-Umstellung ist raus. Am Montag bestellen 9.000 Geschäftskunden in einem Shop, den es am Freitag noch nicht gab.
 
